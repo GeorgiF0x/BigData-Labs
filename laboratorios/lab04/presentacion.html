@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 04 · PostgreSQL y pgAdmin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@500;800&family=Geist+Mono:wght@400;500&family=Geist:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #040404;
+    --ink-2: #1a1a1a;
+    --paper: #f4f4f4;
+    --line-light: #d8d9d9;
+    --line-dark: #2a2a2a;
+    --grey: #595a5a;
+    --grey-on-dark: #b1b3b3;
+    --red: #d71921;
+
+    --dot: "Doto", monospace;
+    --serif: "Instrument Serif", serif;
+    --sans: "Geist", system-ui, sans-serif;
+    --mono: "Geist Mono", ui-monospace, monospace;
+
+    --gutter: clamp(16px, 4.5vw, 72px);
+    --ease: cubic-bezier(.16, 1, .3, 1);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--black); color: #fff; font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--red); color: #fff; }
+  :focus-visible { outline: 1px solid var(--red); outline-offset: 3px; }
+
+  /* ---------- slide surfaces ---------- */
+  .deck { position: relative; height: 100vh; height: 100dvh; overflow: hidden; }
+  .slide {
+    --fg: #fff; --fg-2: var(--grey-on-dark); --rule: var(--line-dark); --bg: var(--black); --dots: rgba(255,255,255,.16);
+    position: absolute; inset: 0;
+    display: none;
+    padding: 96px var(--gutter) 88px;
+    background-color: var(--bg);
+    background-image: radial-gradient(circle, var(--dots) 1px, transparent 1.4px);
+    background-size: 28px 28px;
+    background-position: center;
+    color: var(--fg);
+  }
+  .slide.light { --fg: var(--black); --fg-2: var(--grey); --rule: var(--line-light); --bg: var(--paper); --dots: rgba(4,4,4,.13); }
+  .slide.active { display: grid; }
+  .slide.active .enter { animation: enter .7s var(--ease) both; }
+  .slide.active .enter:nth-child(2) { animation-delay: .06s; }
+  .slide.active .enter:nth-child(3) { animation-delay: .12s; }
+  @keyframes enter { from { opacity: 0; filter: blur(6px); transform: translateY(10px); } }
+
+  /* ---------- chrome (Nothing-style pill bar) ---------- */
+  .chrome {
+    position: fixed; z-index: 10; top: 16px; left: 50%; transform: translateX(-50%);
+    width: min(600px, calc(100% - 32px)); height: 44px;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+    padding: 0 16px; border-radius: 6px;
+    background: rgba(216,217,217,.86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    color: var(--black); font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .04em;
+  }
+  .chrome .brand { font: 800 17px/1 var(--dot); letter-spacing: .02em; }
+  .chrome .right { justify-self: end; font-variant-numeric: tabular-nums; }
+
+  /* ---------- dot progress (signature) ---------- */
+  .progress {
+    position: fixed; z-index: 10; bottom: 24px; left: var(--gutter); right: var(--gutter);
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .04em;
+    color: var(--chrome-fg, var(--grey-on-dark)); transition: color .4s;
+  }
+  .dots { display: flex; gap: 10px; }
+  .dots button {
+    width: 18px; height: 18px; padding: 0; border: 0; background: none; cursor: pointer; color: inherit;
+    display: grid; place-items: center;
+  }
+  .dots button::after {
+    content: ""; width: 6px; height: 6px; border-radius: 50%;
+    background: currentColor; opacity: .35; transition: opacity .3s, transform .4s var(--ease), background .3s;
+  }
+  .dots button:hover::after { opacity: .8; }
+  .dots button[aria-current="true"]::after { background: var(--red); opacity: 1; transform: scale(1.5); }
+  .nav-btns { display: flex; gap: 8px; }
+  .nav-btns button {
+    width: 36px; height: 36px; border-radius: 4px; cursor: pointer;
+    border: 1px solid currentColor; background: none; color: inherit;
+    display: grid; place-items: center; transition: background .2s, color .2s;
+  }
+  .nav-btns button:hover { background: var(--red); border-color: var(--red); color: #fff; }
+  .nav-btns svg { width: 14px; height: 14px; }
+
+  /* ---------- type ---------- */
+  .label { font: 500 11px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--fg-2); }
+  .serif { font-family: var(--serif); font-weight: 400; letter-spacing: -.01em; line-height: 1.02; margin: 0; text-wrap: balance; }
+  .d1 { font-size: clamp(48px, 7.4vw, 96px); }
+  .d2 { font-size: clamp(36px, 4.6vw, 64px); }
+  .d3 { font-size: clamp(28px, 3.2vw, 44px); line-height: 1.1; }
+  .serif em { font-style: italic; }
+  .matrix { font-family: var(--dot); font-weight: 800; line-height: .9; margin: 0; font-variant-numeric: tabular-nums; }
+  p { font-size: clamp(15px, 1.25vw, 18px); line-height: 1.6; margin: 0; color: var(--fg-2); max-width: 62ch; }
+  p strong, li strong { color: var(--fg); font-weight: 500; }
+  code { white-space: nowrap; font: 400 .88em var(--mono); color: var(--fg); background: color-mix(in srgb, var(--fg) 7%, transparent); padding: .1em .4em; border-radius: 3px; }
+  pre {
+    margin: 0; font: 400 clamp(12px, 1vw, 14px)/1.7 var(--mono); color: var(--fg);
+    padding: 20px 22px; border-radius: 6px; overflow: auto;
+    background: color-mix(in srgb, var(--fg) 5%, var(--bg));
+    border: 1px solid var(--rule);
+  }
+  pre .c { color: var(--fg-2); }
+  pre .k { color: var(--red); }
+
+  /* ---------- layouts ---------- */
+  .cover { align-content: center; gap: 40px; }
+  .cover .matrix { font-size: clamp(88px, 17vw, 240px); letter-spacing: -.02em; }
+  .cover .matrix .pix { display: inline-block; width: .1em; height: .1em; margin: 0 .12em; background: var(--red); vertical-align: baseline; }
+  .meta { display: flex; flex-wrap: wrap; gap: 12px 48px; border-top: 1px solid var(--rule); padding-top: 20px; }
+  .meta div { display: grid; gap: 6px; }
+  .meta b { font: 500 14px var(--mono); color: var(--fg); }
+
+  .step { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 72px); align-items: center; }
+  .step .text { display: grid; gap: 22px; align-content: center; }
+  .step .num { font-size: clamp(72px, 9vw, 132px); color: var(--fg); }
+  .step .num small { font-size: max(.32em, 20px); color: var(--fg-2); margin-left: .2em; }
+  .points { list-style: none; padding: 0; margin: 0; display: grid; border-top: 1px solid var(--rule); }
+  .points li { padding: 12px 0; border-bottom: 1px solid var(--rule); font-size: clamp(14px, 1.15vw, 16px); line-height: 1.55; color: var(--fg-2); }
+
+  figure { margin: 0; display: grid; gap: 10px; min-width: 0; }
+  .frame { border-radius: 6px; overflow: hidden; background: var(--ink-2); box-shadow: 0 30px 60px -20px rgba(0,0,0,.6); }
+  .frame img { display: block; width: 100%; height: auto; max-height: calc(100dvh - 260px); object-fit: contain; object-position: top left; }
+  figcaption { display: flex; justify-content: space-between; gap: 12px; }
+  .stack { display: grid; gap: 14px; }
+  .stack .frame img { max-height: calc((100dvh - 300px) / 2); }
+
+  .brief { align-content: center; gap: 56px; }
+  .spec { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--rule); }
+  .spec div { padding: 18px 20px 0 0; display: grid; gap: 8px; align-content: start; }
+  .spec div + div { padding-left: 20px; border-left: 1px solid var(--rule); }
+  .spec p { font-size: 15px; }
+
+  .table-wrap { align-content: center; gap: 36px; }
+  table { border-collapse: collapse; width: 100%; max-width: 1100px; font-size: clamp(14px, 1.2vw, 17px); }
+  th, td { text-align: left; padding: 14px 16px 14px 0; border-bottom: 1px solid var(--rule); vertical-align: baseline; }
+  th { font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--fg-2); }
+  td:first-child { font: 500 13px var(--mono); color: var(--fg-2); width: 90px; font-variant-numeric: tabular-nums; }
+  td.ok { width: 40px; text-align: right; }
+  td.ok i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+
+  .reflect { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(28px, 5vw, 96px); align-content: center; }
+  .reflect .q { display: grid; gap: 28px; align-content: start; }
+  .reflect .q .matrix { font-size: clamp(56px, 6vw, 88px); color: var(--red); }
+  .reflect .a { display: grid; gap: 18px; align-content: start; padding-top: 8px; }
+  .reflect .a p { color: var(--fg); opacity: .82; }
+  .pairs { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--rule); }
+  .pairs div { padding: 16px 20px 16px 0; border-bottom: 1px solid var(--rule); display: grid; gap: 6px; }
+  .pairs div:nth-child(even) { padding-left: 20px; border-left: 1px solid var(--rule); }
+  .pairs p { font-size: 15px; }
+
+  .diagram { width: 100%; height: auto; max-width: 560px; color: var(--fg); }
+
+  .closing { align-content: center; gap: 32px; }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 900px) {
+    .slide { padding: 80px 16px 96px; overflow-y: auto; align-content: start !important; }
+    .step, .reflect { grid-template-columns: 1fr; }
+    .spec { grid-template-columns: 1fr 1fr; }
+    .spec div:nth-child(3) { padding-left: 0; border-left: 0; }
+    .pairs { grid-template-columns: 1fr; }
+    .pairs div:nth-child(even) { padding-left: 0; border-left: 0; }
+    .dots { display: none; }
+    .progress { justify-content: flex-end; }
+    .chrome .left { display: none; }
+    .chrome { grid-template-columns: auto 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .slide.active .enter { animation: none; }
+  }
+  @media print {
+    .deck { height: auto; overflow: visible; }
+    .slide { display: grid !important; position: relative; min-height: 100vh; break-after: page; }
+    .chrome, .progress { display: none; }
+  }
+
+  /* ---------- lab04 ---------- */
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+  .pair figcaption { grid-column: 1 / -1; }
+  /* stacked shots shrink to their own width instead of leaving a dark band beside them */
+  .stack .frame { justify-self: start; }
+  .stack .frame img { width: auto; max-width: 100%; }
+  .stack .frame.short img { max-height: calc((100dvh - 300px) * .42); }
+  .stack .frame.long img { max-height: calc((100dvh - 300px) * .58); }
+
+  .wide { width: 100%; height: auto; color: var(--fg); }
+  .arch { max-width: 820px; }
+  .model { max-width: 640px; }
+
+  .quiz { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--rule); max-width: 1180px; }
+  .quiz li { display: grid; grid-template-columns: 56px minmax(0, 5fr) minmax(0, 6fr); gap: 20px; padding: 13px 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+  .quiz .n { font: 800 26px/1 var(--dot); color: var(--red); }
+  .quiz .qq { font: 400 clamp(18px, 1.55vw, 23px)/1.2 var(--serif); color: var(--fg); }
+  .quiz .aa { display: grid; gap: 4px; }
+  .quiz .aa b { font: 500 13px/1.4 var(--mono); color: var(--fg); }
+  .quiz .aa span { font-size: 14px; line-height: 1.5; color: var(--fg-2); }
+
+  @media (max-width: 900px) {
+    .pair { grid-template-columns: 1fr; }
+    .quiz li { grid-template-columns: 40px 1fr; }
+    .quiz .aa { grid-column: 2; }
+  }
+</style>
+</head>
+<body>
+
+<header class="chrome" aria-label="Presentación">
+  <span class="left" id="section">Inicio</span>
+  <span class="brand">SMARTTOUR</span>
+  <span class="right" id="counter">01 / 12</span>
+</header>
+
+<main class="deck">
+
+  <!-- 01 · Portada -->
+  <section class="slide cover active" data-section="Inicio">
+    <h1 class="matrix enter" data-scramble aria-label="Lab 04">LAB<span class="pix" aria-hidden="true"></span>04</h1>
+    <p class="serif d2 enter" style="max-width:19ch;color:var(--fg)">PostgreSQL guarda los datos. pgAdmin <em>nos deja verlos</em>.</p>
+    <div class="meta enter">
+      <div><span class="label">Parte A</span><b>PostgreSQL y pgAdmin con Docker</b></div>
+      <div><span class="label">Parte B</span><b>Ingesta de datos con COPY</b></div>
+      <div><span class="label">Versiones</span><b>PostgreSQL 17.12 · pgAdmin 9.19</b></div>
+    </div>
+  </section>
+
+  <!-- 02 · Arquitectura -->
+  <section class="slide light step" data-section="A · Arquitectura">
+    <div class="text enter">
+      <h2 class="serif d3">Dos contenedores en una <em>red compartida</em></h2>
+      <ul class="points">
+        <li><strong>pgAdmin no es la base de datos</strong>: es el cliente con el que nos conectamos al servidor PostgreSQL.</li>
+        <li>El navegador entra en pgAdmin por <code>localhost:5050</code>; pgAdmin llega a PostgreSQL por <code>red-bbdd</code> usando el nombre del servicio, <code>postgres:5432</code>.</li>
+        <li>Los datos viven en el volumen <code>datos_postgres</code>. Único cambio al compose del enunciado: los puertos se publican en <code>127.0.0.1</code>, porque las contraseñas son públicas.</li>
+      </ul>
+    </div>
+    <figure class="enter">
+      <svg class="wide arch" viewBox="0 0 860 300" role="img" aria-label="El navegador se conecta a pgAdmin por el puerto 5050; pgAdmin se conecta a PostgreSQL por la red Docker; PostgreSQL guarda los datos en un volumen">
+        <g font-family="Geist Mono, monospace" font-size="11" fill="currentColor" letter-spacing=".06em">
+          <rect x="1" y="110" width="140" height="80" rx="6" fill="none" stroke="currentColor"/>
+          <text x="18" y="138" opacity=".6">TU EQUIPO</text>
+          <text x="18" y="172" font-family="Instrument Serif, serif" font-size="22" letter-spacing="0">Navegador</text>
+
+          <rect x="270.5" y="18.5" width="588" height="275" rx="8" fill="none" stroke="currentColor" stroke-dasharray="4 5" opacity=".55"/>
+          <text x="290" y="44" opacity=".6">DOCKER · RED red-bbdd</text>
+
+          <rect x="300" y="110" width="180" height="80" rx="6" fill="none" stroke="currentColor"/>
+          <text x="318" y="138" opacity=".6">CONTENEDOR · :80</text>
+          <text x="318" y="172" font-family="Instrument Serif, serif" font-size="21" letter-spacing="0">pgadmin-prueba</text>
+
+          <rect x="625" y="110" width="210" height="80" rx="6" fill="#040404"/>
+          <circle cx="643" cy="134" r="4" fill="#d71921"/>
+          <text x="655" y="138" fill="#f4f4f4">CONTENEDOR · :5432</text>
+          <text x="643" y="172" fill="#f4f4f4" font-family="Instrument Serif, serif" font-size="21" letter-spacing="0">postgres-prueba</text>
+
+          <rect x="655.5" y="222.5" width="150" height="50" rx="25" fill="none" stroke="currentColor"/>
+          <text x="679" y="243" opacity=".6">VOLUMEN</text>
+          <text x="679" y="262">datos_postgres</text>
+
+          <g fill="none" stroke="currentColor" stroke-dasharray="2 5" stroke-linecap="round">
+            <path d="M142 150 H297"/>
+            <path d="M481 150 H622"/>
+            <path d="M730 191 V221"/>
+          </g>
+          <path d="M291 145 L298 150 L291 155" fill="none" stroke="currentColor"/>
+          <path d="M616 145 L623 150 L616 155" fill="none" stroke="currentColor"/>
+          <text x="150" y="138" fill="#d71921">localhost:5050</text>
+          <text x="492" y="138" fill="#d71921">postgres:5432</text>
+        </g>
+      </svg>
+      <figcaption class="label"><span>practica-postgres/docker-compose.yml</span><span>postgres · pgadmin · red-bbdd · datos_postgres</span></figcaption>
+    </figure>
+  </section>
+
+  <!-- 03 · Pasos 1-5 -->
+  <section class="slide step" data-section="A · Pasos 1–5">
+    <div class="text enter">
+      <p class="matrix num" data-scramble>01<small>–05</small></p>
+      <h2 class="serif d3">El entorno, con <em>un comando</em></h2>
+      <ul class="points">
+        <li>Docker 29.8.2 y Docker Compose v5.5.0 responden.</li>
+        <li><code>docker compose up -d</code> crea la red, el volumen y los contenedores <code>postgres-prueba</code> y <code>pgadmin-prueba</code>. El log termina en <strong>ready to accept connections</strong>.</li>
+        <li>pgAdmin se abre en <code>localhost:5050</code> con <code>alumno@clase.com</code>.</li>
+      </ul>
+    </div>
+    <figure class="enter">
+      <div class="frame"><img src="img/02-compose-up.png" alt="Salida de docker compose up -d, docker compose ps y los logs de PostgreSQL"></div>
+      <figcaption class="label"><span>Terminal</span><span>up -d · ps · logs postgres</span></figcaption>
+    </figure>
+  </section>
+
+  <!-- 04 · Pasos 6-7 -->
+  <section class="slide step" data-section="A · Pasos 6–7">
+    <div class="text enter">
+      <p class="matrix num" data-scramble>06<small>–07</small></p>
+      <h2 class="serif d3">¿Por qué <em>postgres</em> y no localhost?</h2>
+      <ul class="points">
+        <li>El servidor «PostgreSQL clase» se registra con host <code>postgres</code>, puerto 5432 y usuario <code>admin</code>.</li>
+        <li>Dentro del contenedor de pgAdmin, <code>localhost</code> es el propio pgAdmin. Docker resuelve el <strong>nombre del servicio</strong>.</li>
+        <li>La base <code>prueba</code> se crea con owner <code>admin</code>. La pestaña SQL muestra el <code>CREATE DATABASE</code> que genera el formulario.</li>
+      </ul>
+    </div>
+    <figure class="pair enter">
+      <div class="frame"><img src="img/06-registrar-connection.png" alt="Pestaña Connection con host postgres, puerto 5432 y usuario admin"></div>
+      <div class="frame"><img src="img/09-crear-bd-sql.png" alt="CREATE DATABASE prueba con owner admin"></div>
+      <figcaption class="label"><span>pgAdmin</span><span>Register · Server · Create · Database</span></figcaption>
+    </figure>
+  </section>
+
+  <!-- 05 · Pasos 8-10 -->
+  <section class="slide step" data-section="A · Pasos 8–10">
+    <div class="text enter">
+      <p class="matrix num" data-scramble>08<small>–10</small></p>
+      <h2 class="serif d3">Dos tablas, <em>uno a muchos</em></h2>
+      <ul class="points">
+        <li><code>alumnos.id_alumno</code> es la <strong>clave primaria</strong> y <code>notas.id_alumno</code>, la <strong>foránea</strong>: un alumno, muchas notas (1:N).</li>
+        <li><code>GENERATED ALWAYS AS IDENTITY</code> numera los registros y <code>CHECK</code> limita la nota a 0–10.</li>
+        <li>El árbol lo confirma: <code>alumnos_pkey</code>, <code>notas_pkey</code>, <code>fk_notas_alumnos</code> y <code>notas_nota_check</code>.</li>
+      </ul>
+    </div>
+    <figure class="enter">
+      <div class="frame"><img src="img/12-tablas-restricciones.png" alt="Árbol con las columnas y restricciones de alumnos y notas, y el SQL de la tabla notas"></div>
+      <figcaption class="label"><span>Object Explorer · SQL</span><span>sql/01_crear_tablas.sql</span></figcaption>
+    </figure>
+  </section>
+
+  <!-- 06 · Pasos 11-13 -->
+  <section class="slide step" data-section="A · Pasos 11–13">
+    <div class="text enter">
+      <p class="matrix num" data-scramble>11<small>–13</small></p>
+      <h2 class="serif d3">Datos y una consulta <em>con JOIN</em></h2>
+      <ul class="points">
+        <li>3 alumnos y 5 notas. En <code>alumnos</code> no se indica el id (lo genera la identidad); en <code>notas</code> sí, porque dice de quién es cada nota.</li>
+        <li><code>SELECT *</code>, columnas concretas y <code>ORDER BY nota DESC</code>.</li>
+        <li><code>INNER JOIN</code> une cada nota con su alumno: las 5 filas coinciden con el enunciado y el nombre de Ana se guarda <strong>una sola vez</strong>.</li>
+      </ul>
+    </div>
+    <figure class="enter">
+      <div class="frame"><img src="img/18-inner-join.png" alt="INNER JOIN entre alumnos y notas con cinco filas"></div>
+      <figcaption class="label"><span>Query Tool</span><span>sql/02 · sql/03</span></figcaption>
+    </figure>
+  </section>
+
+  <!-- 07 · Pasos 14-15 -->
+  <section class="slide step" data-section="A · Pasos 14–15">
+    <div class="text enter">
+      <p class="matrix num" data-scramble>14<small>–15</small></p>
+      <h2 class="serif d3">Datos válidos y <em>persistentes</em></h2>
+      <ul class="points">
+        <li>Alumno 999: lo rechaza la clave foránea (<code>23503</code>). Nota 12.00: la rechaza el <code>CHECK</code> (<code>23514</code>).</li>
+        <li>La fila rechazada tenía <code>id_nota = 7</code>: el intento anterior gastó el 6. Los ids no tienen por qué ser consecutivos.</li>
+        <li>Tras <code>docker compose stop</code> y <code>start</code>, los datos siguen ahí: viven en el volumen. Solo <code>down -v</code> lo borraría.</li>
+      </ul>
+    </div>
+    <figure class="stack enter">
+      <div class="frame"><img src="img/19-error-fk.png" alt="Error de clave foránea al insertar una nota para el alumno 999"></div>
+      <div class="frame"><img src="img/20-error-check.png" alt="Error de la restricción CHECK al insertar una nota de 12"></div>
+      <figcaption class="label"><span>Query Tool · Messages</span><span>sql/04_integridad.sql</span></figcaption>
+    </figure>
+  </section>
+
+  <!-- 08 · Reflexión -->
+  <section class="slide light table-wrap" data-section="A · Reflexión">
+    <h2 class="serif d2 enter">Actividades de reflexión</h2>
+    <ol class="quiz enter">
+      <li><span class="n">1</span><span class="qq">¿Cuál es la diferencia entre PostgreSQL y pgAdmin?</span>
+        <span class="aa"><b>PostgreSQL almacena los datos y pgAdmin permite administrarlo gráficamente.</b><span>Son dos contenedores distintos: pgAdmin es un cliente que se conecta al servidor.</span></span></li>
+      <li><span class="n">2</span><span class="qq">¿Qué representa cada fila de la tabla alumnos?</span>
+        <span class="aa"><b>Un alumno.</b><span>Por ejemplo, la fila <code>(1, Ana, García López)</code>.</span></span></li>
+      <li><span class="n">3</span><span class="qq">¿Qué función cumple la clave primaria?</span>
+        <span class="aa"><b>Identifica de forma única cada registro.</b><span><code>alumnos_pkey</code> impide que dos alumnos compartan <code>id_alumno</code>.</span></span></li>
+      <li><span class="n">4</span><span class="qq">¿Qué relación existe entre alumnos y notas?</span>
+        <span class="aa"><b>Uno a muchos.</b><span>Ana tiene dos notas, pero cada nota pertenece a un solo alumno.</span></span></li>
+      <li><span class="n">5</span><span class="qq">¿Qué ocurre si insertamos una nota para el alumno 999?</span>
+        <span class="aa"><b>PostgreSQL rechaza la inserción por la clave foránea.</b><span>Lo comprobamos en el paso 14: error <code>23503</code>.</span></span></li>
+    </ol>
+  </section>
+
+  <!-- 09 · Ampliación -->
+  <section class="slide light step" data-section="A · Ampliación">
+    <div class="text enter">
+      <h2 class="serif d3">Ampliación: una tabla <em>asignaturas</em></h2>
+      <ul class="points">
+        <li><code>asignaturas</code> con <code>UNIQUE</code>. <code>notas</code> recibe <code>id_asignatura</code> como clave foránea, se rellena con un <code>UPDATE</code> y la columna de texto desaparece.</li>
+        <li>La consulta de tres tablas devuelve las <strong>mismas 5 filas</strong>: no se pierde información.</li>
+        <li><strong>¿Por qué una tabla aparte?</strong> El nombre se escribe una vez, la FK evita erratas como «Big data» y renombrar es un <code>UPDATE</code> de una sola fila.</li>
+      </ul>
+    </div>
+    <figure class="enter">
+      <svg class="wide model" viewBox="0 0 760 300" role="img" aria-label="alumnos y asignaturas se relacionan uno a muchos con notas">
+        <g font-family="Geist Mono, monospace" font-size="12" fill="currentColor">
+          <rect x="1" y="10" width="228" height="130" rx="6" fill="none" stroke="currentColor"/>
+          <text x="16" y="35" font-size="11" letter-spacing=".06em" opacity=".6">TABLA · ALUMNOS</text>
+          <path d="M1 50 H229 M1 80 H229 M1 110 H229" stroke="currentColor" opacity=".25"/>
+          <text x="16" y="70" fill="#d71921">PK</text><text x="50" y="70">id_alumno</text>
+          <text x="50" y="100">nombre</text>
+          <text x="50" y="130">apellidos</text>
+
+          <rect x="1" y="190" width="228" height="100" rx="6" fill="none" stroke="currentColor"/>
+          <text x="16" y="215" font-size="11" letter-spacing=".06em" opacity=".6">TABLA · ASIGNATURAS</text>
+          <path d="M1 230 H229 M1 260 H229" stroke="currentColor" opacity=".25"/>
+          <text x="16" y="250" fill="#d71921">PK</text><text x="50" y="250">id_asignatura</text>
+          <text x="50" y="280">nombre_asignatura · UNIQUE</text>
+
+          <rect x="470" y="70" width="288" height="160" rx="6" fill="#040404"/>
+          <g fill="#f4f4f4">
+            <text x="485" y="95" font-size="11" letter-spacing=".06em" opacity=".6">TABLA · NOTAS</text>
+            <path d="M470 110 H758 M470 140 H758 M470 170 H758 M470 200 H758" stroke="#f4f4f4" opacity=".2"/>
+            <text x="485" y="130" fill="#d71921">PK</text><text x="519" y="130">id_nota</text>
+            <text x="485" y="160" fill="#d71921">FK</text><text x="519" y="160">id_alumno</text>
+            <text x="485" y="190" fill="#d71921">FK</text><text x="519" y="190">id_asignatura</text>
+            <text x="519" y="220">nota · CHECK 0–10</text>
+          </g>
+
+          <path d="M229 65 H340 V155 H456" fill="none" stroke="currentColor"/>
+          <path d="M229 245 H340 V185 H456" fill="none" stroke="currentColor"/>
+          <path d="M456 147 L469 155 L456 163 M456 155 H469 M456 177 L469 185 L456 193 M456 185 H469" fill="none" stroke="currentColor"/>
+          <text x="238" y="58" font-size="14">1</text>
+          <text x="238" y="238" font-size="14">1</text>
+          <text x="440" y="147" font-size="14">N</text>
+          <text x="440" y="210" font-size="14">N</text>
+        </g>
+      </svg>
+      <figcaption class="label"><span>sql/05_ampliacion_asignaturas.sql</span><span>alumnos 1 — N notas N — 1 asignaturas</span></figcaption>
+    </figure>
+  </section>
+
+  <!-- 10 · Parte B · Pasos 1-3 -->
+  <section class="slide step" data-section="B · Pasos 1–3">
+    <div class="text enter">
+      <p class="matrix num" data-scramble>B<small>/1–3</small></p>
+      <h2 class="serif d3">El COPY lo ejecuta <em>el servidor</em></h2>
+<pre><span class="c"># docker-compose.yml · servicio postgres</span>
+<span class="k">- ./datos:/datos</span>
+
+<span class="k">COPY</span> alumnos (nombre, apellidos)
+FROM '/datos/alumnos.csv'
+WITH (FORMAT csv, HEADER true);</pre>
+      <ul class="points">
+        <li>Sin montaje, <code>/datos</code> no existe en el contenedor y el <code>COPY</code> falla: el fichero lo lee <strong>PostgreSQL</strong>, no pgAdmin.</li>
+        <li>El bind mount <code>./datos:/datos</code> exige recrear el contenedor; los datos siguen en el volumen. Antes se deshizo la ampliación (<code>sql/06</code>) para partir del esquema de la guía.</li>
+        <li>Primero alumnos y después notas, por la FK: <code>COPY 20</code> y <code>COPY 40</code>.</li>
+      </ul>
+    </div>
+    <figure class="stack enter">
+      <div class="frame"><img src="img/b03-copy-sin-mount.png" alt="COPY sin bind mount: could not open file y la pista del servidor"></div>
+      <div class="frame"><img src="img/b04-bind-mount.png" alt="docker compose up -d recrea postgres-prueba y ls -l /datos muestra los dos CSV"></div>
+      <figcaption class="label"><span>Query Tool · Terminal</span><span>antes y después del bind mount</span></figcaption>
+    </figure>
+  </section>
+
+  <!-- 11 · Parte B · Paso 4 -->
+  <section class="slide step" data-section="B · Paso 4">
+    <div class="text enter">
+      <p class="matrix num" data-scramble>23<small>/20</small></p>
+      <h2 class="serif d3">COPY añade, <em>no sustituye</em></h2>
+      <ul class="points">
+        <li>Con los datos de la parte A dentro quedan <strong>23 alumnos y 45 notas</strong>, y las notas caen en otro alumno: Ana recibe las de Lucía.</li>
+        <li>La clave foránea <strong>no lo detecta</strong>: esos ids existen. Solo lo detecta verificar.</li>
+        <li><code>TRUNCATE … RESTART IDENTITY CASCADE</code> y recarga: 20 alumnos (1–20) y 40 notas entre 3.90 y 9.60, como en la guía.</li>
+      </ul>
+    </div>
+    <figure class="stack enter">
+      <div class="frame"><img src="img/b10-notas-cruzadas.png" alt="Ana con cuatro notas, dos de ellas de Lucía, y Lucía con las notas de Hugo"></div>
+      <div class="frame"><img src="img/b11-truncate-recarga.png" alt="TRUNCATE y los dos COPY de la recarga limpia"></div>
+      <figcaption class="label"><span>Query Tool</span><span>sql/08 · sql/09</span></figcaption>
+    </figure>
+  </section>
+
+  <!-- 12 · Cierre -->
+  <section class="slide closing" data-section="Cierre">
+    <p class="serif d1 enter" style="max-width:16ch;color:var(--fg)">Las restricciones filtran. <em>Verificar</em> lo confirma.</p>
+    <p class="enter">PostgreSQL guarda los datos en un volumen que sobrevive a los reinicios y pgAdmin los administra desde el navegador. Las claves y el <code>CHECK</code> impiden datos imposibles, pero una nota en el alumno equivocado no viola ninguna regla: por eso cada ingesta termina contando filas.</p>
+  </section>
+
+</main>
+
+<nav class="progress" aria-label="Navegación de diapositivas">
+  <div class="dots" id="dots"></div>
+  <div class="nav-btns">
+    <button id="prev" aria-label="Diapositiva anterior"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 3 5 8l5 5"/></svg></button>
+    <button id="next" aria-label="Diapositiva siguiente"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 3 5 5-5 5"/></svg></button>
+  </div>
+</nav>
+
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  const dots = document.getElementById('dots');
+  const progress = document.querySelector('.progress');
+  const counter = document.getElementById('counter');
+  const section = document.getElementById('section');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pad = (n) => String(n).padStart(2, '0');
+  let current = 0;
+
+  slides.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.setAttribute('aria-label', `Ir a la diapositiva ${i + 1}: ${s.dataset.section}`);
+    b.onclick = () => show(i);
+    dots.appendChild(b);
+  });
+
+  // Dot-matrix numbers resolve from random glyphs, like an LED display booting.
+  const scramble = (el) => {
+    if (reduceMotion) return;
+    const nodes = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim());
+    nodes.forEach((node) => {
+      const target = node.textContent;
+      const glyphs = '0123456789#%*+';
+      let frame = 0;
+      const tick = () => {
+        frame++;
+        node.textContent = [...target].map((ch, i) =>
+          frame > 4 + i * 3 || ch === '.' ? ch : glyphs[Math.floor(Math.random() * glyphs.length)]
+        ).join('');
+        if (frame <= 4 + target.length * 3) requestAnimationFrame(tick);
+      };
+      tick();
+    });
+  };
+
+  function show(i) {
+    current = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, k) => s.classList.toggle('active', k === current));
+    [...dots.children].forEach((d, k) => d.setAttribute('aria-current', k === current));
+    const slide = slides[current];
+    counter.textContent = `${pad(current + 1)} / ${pad(slides.length)}`;
+    section.textContent = slide.dataset.section;
+    progress.style.setProperty('--chrome-fg', slide.classList.contains('light') ? '#595a5a' : '#b1b3b3');
+    slide.querySelectorAll('[data-scramble]').forEach(scramble);
+    if (location.hash !== `#${current + 1}`) history.replaceState(null, '', `#${current + 1}`);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); show(current + 1); }
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); show(current - 1); }
+    if (e.key === 'Home') show(0);
+    if (e.key === 'End') show(slides.length - 1);
+  });
+  document.getElementById('prev').onclick = () => show(current - 1);
+  document.getElementById('next').onclick = () => show(current + 1);
+  const fromHash = () => show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+</script>
+</body>
+</html>
