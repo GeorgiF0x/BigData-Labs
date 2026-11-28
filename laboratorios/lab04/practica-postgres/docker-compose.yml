@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: postgres-prueba
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: ClaseDB2026!
+      POSTGRES_DB: postgres
+    ports:
+      # Bound to localhost only: the lab passwords are public, so the port must not be reachable from the network
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # Named volume: data survives "docker compose stop" and "down" (only "down -v" deletes it)
+      - datos_postgres:/var/lib/postgresql/data
+      # Lab04b bind mount: the local datos/ folder appears as /datos inside the container,
+      # so COPY (which runs on the server) can read the CSV files
+      - ./datos:/datos
+    networks:
+      - red-bbdd
+    restart: unless-stopped
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: pgadmin-prueba
+    environment:
+      PGADMIN_DEFAULT_EMAIL: alumno@clase.com
+      PGADMIN_DEFAULT_PASSWORD: AdminClase2026!
+    ports:
+      - "127.0.0.1:5050:80"
+    depends_on:
+      - postgres
+    networks:
+      - red-bbdd
+    restart: unless-stopped
+
+volumes:
+  datos_postgres:
+
+networks:
+  red-bbdd:
