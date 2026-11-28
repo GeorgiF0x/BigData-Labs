@@ -1,0 +1,5 @@
+id_venta,id_cliente,producto,cantidad,importe
+10038,1005,SSD Kingston 480GB,3,118.5
+10050,1005,Monitor Samsung 24,1,129.9
+10064,1042,Monitor Samsung 24,1,129.9
+10087,1077,Webcam Full HD,2,69.8

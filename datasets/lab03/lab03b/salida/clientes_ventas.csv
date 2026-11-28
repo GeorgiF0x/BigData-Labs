@@ -1,0 +1,97 @@
+id_venta,id_cliente,producto,cantidad,importe,nombre,ciudad,fecha_alta,email
+10001,1041,Monitor Samsung 24,2,259.8,Paula,Segovia,2024-10-20,paula1041@email.com
+10002,1020,Raton inalambrico,1,14.99,Jorge,Valencia,2024-10-23,jorge1020@email.com
+10003,1094,Impresora Canon,1,89.0,Ivan,Valencia,2024-03-13,ivan1094@email.com
+10004,1021,Mochila portatil,5,124.75,Noelia,Segovia,2024-03-05,noelia1021@email.com
+10005,1078,Raton inalambrico,4,59.96,Rosa,Murcia,2024-03-22,rosa1078@email.com
+10006,1027,Tablet Lenovo 10,4,716.0,Carmen,Vigo,2024-11-20,carmen1027@email.com
+10007,1089,Raton inalambrico,1,14.99,Lucia,Zaragoza,2024-05-18,lucia1089@email.com
+10008,1051,Portatil HP 15,3,1797.0,Ruben,Granada,2024-04-04,ruben1051@email.com
+10009,1046,Raton inalambrico,3,44.97,Julia,Valencia,2024-07-02,julia1046@email.com
+10010,1091,SSD Kingston 480GB,5,197.5,Laura,Sevilla,2024-07-02,laura1091@email.com
+10011,1072,Raton inalambrico,1,14.99,Sergio,Valencia,2024-12-05,sergio1072@email.com
+10012,1015,Mochila portatil,2,49.9,Laura,Madrid,2024-08-12,laura1015@email.com
+10013,1011,Monitor Samsung 24,5,649.5,Paula,Cordoba,2024-09-09,paula1011@email.com
+10014,1069,Raton inalambrico,4,59.96,Lucia,Sevilla,2024-08-26,lucia1069@email.com
+10015,1029,Impresora Canon,4,356.0,Beatriz,Burgos,2024-03-23,beatriz1029@email.com
+10016,1093,Webcam Full HD,2,69.8,Ainhoa,,2024-10-02,ainhoa1093@email.com
+10017,1006,Webcam Full HD,3,104.7,Carlos,Alicante,2024-03-12,carlos1006@email.com
+10018,1096,Portatil HP 15,5,2995.0,Adrian,Burgos,2024-10-28,adrian1096@email.com
+10019,1074,Portatil HP 15,4,2396.0,Carlos,Vigo,2024-06-07,carlos1074@email.com
+10020,1100,Auriculares JBL,3,119.7,Marcos,Valencia,2024-03-20,marcos1100@email.com
+10021,1044,Auriculares JBL,4,159.6,Iker,Bilbao,2024-05-21,iker1044@email.com
+10022,1023,Monitor Samsung 24,1,129.9,Ruben,Toledo,2024-11-12,ruben1023@email.com
+10023,1031,Teclado mecanico,3,136.5,Pablo,Valencia,2024-08-02,pablo1031@email.com
+10024,1057,Mochila portatil,3,74.85,Laura,Segovia,2024-03-07,laura1057@email.com
+10025,1062,Teclado mecanico,5,227.5,Elena,Toledo,2024-05-11,elena1062@email.com
+10026,1079,Monitor Samsung 24,5,649.5,Sofia,Sevilla,2024-04-12,sofia1079@email.com
+10027,1035,Mochila portatil,3,74.85,Luis,Bilbao,2024-05-09,luis1035@email.com
+10028,1040,SSD Kingston 480GB,2,79.0,Ivan,Sevilla,2024-03-22,
+10029,1080,Portatil HP 15,4,2396.0,Elena,Murcia,2024-05-06,elena1080@email.com
+10030,1098,Teclado mecanico,4,182.0,Hugo,Valencia,2024-07-28,hugo1098@email.com
+10031,1032,Tablet Lenovo 10,2,358.0,Marta,Vigo,2024-01-26,marta1032@email.com
+10032,1013,Portatil HP 15,4,2396.0,Nerea,Malaga,2024-08-26,nerea1013@email.com
+10033,1082,Teclado mecanico,3,136.5,Beatriz,Murcia,2024-09-17,beatriz1082@email.com
+10034,1066,Mochila portatil,1,24.95,Adrian,Bilbao,2024-10-24,adrian1066@email.com
+10035,1012,Raton inalambrico,2,29.98,Sonia,,2024-03-13,sonia1012@email.com
+10036,1010,Impresora Canon,2,178.0,Beatriz,Malaga,2024-11-06,beatriz1010@email.com
+10037,1055,Impresora Canon,1,89.0,Marta,Sevilla,2024-09-23,marta1055@email.com
+10039,1039,Auriculares JBL,4,159.6,Paula,Burgos,2024-02-25,paula1039@email.com
+10040,1085,Tablet Lenovo 10,5,895.0,Marcos,Sevilla,2024-02-29,marcos1085@email.com
+10041,1019,Portatil HP 15,1,599.0,Nerea,Vigo,2024-07-17,nerea1019@email.com
+10042,1081,Impresora Canon,1,89.0,Pablo,Murcia,2024-09-23,pablo1081@email.com
+10043,1064,SSD Kingston 480GB,1,39.5,Carmen,Valencia,2024-02-26,carmen1064@email.com
+10044,1028,Raton inalambrico,5,74.95,Clara,Zaragoza,2024-08-17,clara1028@email.com
+10045,1036,Raton inalambrico,5,74.95,Oscar,Alicante,2024-11-10,oscar1036@email.com
+10046,1092,Raton inalambrico,5,74.95,Javier,Toledo,2024-01-07,javier1092@email.com
+10047,1008,SSD Kingston 480GB,2,79.0,Ainhoa,Valencia,2024-01-10,ainhoa1008@email.com
+10048,1084,Mochila portatil,5,124.75,Marta,Murcia,2024-11-23,
+10049,1090,Portatil HP 15,1,599.0,Carlos,Valencia,2024-05-20,carlos1090@email.com
+10051,1056,Monitor Samsung 24,4,519.6,Carmen,Alicante,2024-05-16,carmen1056@email.com
+10052,1022,Portatil HP 15,5,2995.0,Sergio,Valladolid,2024-03-29,sergio1022@email.com
+10053,1076,Impresora Canon,3,267.0,Nerea,Salamanca,2024-06-10,nerea1076@email.com
+10054,1067,Auriculares JBL,5,199.5,Clara,Salamanca,2024-05-25,clara1067@email.com
+10055,1002,Mochila portatil,1,24.95,Noelia,Cordoba,2024-11-11,noelia1002@email.com
+10056,1073,Webcam Full HD,1,34.9,Rosa,Bilbao,2024-10-23,rosa1073@email.com
+10057,1017,Webcam Full HD,1,34.9,Hugo,Vigo,2024-08-11,hugo1017@email.com
+10058,1030,Raton inalambrico,5,74.95,Miguel,Cordoba,2024-01-08,miguel1030@email.com
+10059,1052,Auriculares JBL,1,39.9,Patricia,Madrid,2024-07-11,patricia1052@email.com
+10060,1063,Portatil HP 15,1,599.0,Sergio,Burgos,2024-10-04,sergio1063@email.com
+10061,1097,Tablet Lenovo 10,1,179.0,Pablo,Valladolid,2024-03-23,pablo1097@email.com
+10062,1070,Monitor Samsung 24,1,129.9,Rosa,Burgos,2024-08-04,rosa1070@email.com
+10063,1088,Auriculares JBL,3,119.7,Julia,Segovia,2024-08-07,julia1088@email.com
+10065,1026,Mochila portatil,4,99.8,Jorge,Zaragoza,2024-11-26,jorge1026@email.com
+10066,1049,Webcam Full HD,5,174.5,Beatriz,Malaga,2024-03-09,beatriz1049@email.com
+10067,1038,Portatil HP 15,4,2396.0,Sofia,Madrid,2024-05-19,sofia1038@email.com
+10068,1034,SSD Kingston 480GB,4,158.0,Lucia,Alicante,2024-03-30,lucia1034@email.com
+10069,1066,Monitor Samsung 24,4,519.6,Adrian,Bilbao,2024-10-24,adrian1066@email.com
+10070,1054,Auriculares JBL,5,199.5,Carmen,Valladolid,2024-05-10,carmen1054@email.com
+10071,1045,Teclado mecanico,2,91.0,Victor,Granada,2024-06-11,victor1045@email.com
+10072,1099,Auriculares JBL,2,79.8,Rocio,Alicante,2024-07-15,rocio1099@email.com
+10073,1003,SSD Kingston 480GB,5,197.5,Sergio,Valladolid,2024-04-15,sergio1003@email.com
+10074,1016,Teclado mecanico,2,91.0,Ruben,Zaragoza,2024-05-02,ruben1016@email.com
+10075,1061,Raton inalambrico,1,14.99,Daniel,Valencia,2024-07-14,daniel1061@email.com
+10076,1025,Impresora Canon,5,445.0,Jorge,Malaga,2024-01-15,jorge1025@email.com
+10077,1047,Impresora Canon,4,356.0,Paula,Murcia,2024-05-26,paula1047@email.com
+10078,1060,Portatil HP 15,4,2396.0,Sofia,Malaga,2024-11-18,sofia1060@email.com
+10079,1075,Tablet Lenovo 10,1,179.0,Rosa,Burgos,2024-10-03,rosa1075@email.com
+10080,1048,Mochila portatil,5,124.75,Carmen,Salamanca,2024-05-14,carmen1048@email.com
+10081,1050,SSD Kingston 480GB,1,39.5,Javier,Murcia,2024-05-31,javier1050@email.com
+10082,1033,Portatil HP 15,3,1797.0,Ivan,Malaga,2024-05-10,ivan1033@email.com
+10083,1024,Tablet Lenovo 10,2,358.0,Sofia,Madrid,2024-10-13,sofia1024@email.com
+10084,1044,Tablet Lenovo 10,2,358.0,Iker,Bilbao,2024-05-21,iker1044@email.com
+10085,1071,SSD Kingston 480GB,1,39.5,Carlos,Valladolid,2024-08-24,carlos1071@email.com
+10086,1095,Teclado mecanico,3,136.5,Teresa,Murcia,2024-05-04,teresa1095@email.com
+10088,1083,Mochila portatil,4,99.8,Beatriz,Granada,2024-04-23,beatriz1083@email.com
+10089,1087,Impresora Canon,2,178.0,Victor,Sevilla,2024-07-11,victor1087@email.com
+10090,1037,SSD Kingston 480GB,2,79.0,Rosa,Segovia,2024-09-15,rosa1037@email.com
+10091,1018,Raton inalambrico,4,59.96,Beatriz,Bilbao,2024-10-16,beatriz1018@email.com
+10092,1009,Portatil HP 15,1,599.0,Nerea,Malaga,2024-10-18,nerea1009@email.com
+10093,1086,Monitor Samsung 24,4,519.6,Adrian,Cordoba,2024-11-07,adrian1086@email.com
+10094,1068,Mochila portatil,1,24.95,Jorge,Cordoba,2024-07-05,jorge1068@email.com
+10095,1001,Portatil HP 15,4,2396.0,Patricia,Bilbao,2024-05-15,patricia1001@email.com
+10096,1058,Raton inalambrico,2,29.98,Silvia,,2024-10-28,silvia1058@email.com
+10097,1053,Impresora Canon,4,356.0,Laura,Burgos,2024-06-14,laura1053@email.com
+10098,1043,Mochila portatil,4,99.8,Beatriz,Toledo,2024-05-06,beatriz1043@email.com
+10099,1065,Auriculares JBL,3,119.7,Ivan,Salamanca,2024-05-21,ivan1065@email.com
+10100,1059,Portatil HP 15,4,2396.0,Sofia,Valencia,2024-07-16,sofia1059@email.com
