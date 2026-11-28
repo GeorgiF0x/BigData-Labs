@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 05 · De los CSV al cuadro de mando</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@500;800&family=Geist+Mono:wght@400;500&family=Geist:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #040404;
+    --ink-2: #1a1a1a;
+    --paper: #f4f4f4;
+    --line-light: #d8d9d9;
+    --line-dark: #2a2a2a;
+    --grey: #595a5a;
+    --grey-on-dark: #b1b3b3;
+    --red: #d71921;
+
+    --dot: "Doto", monospace;
+    --serif: "Instrument Serif", serif;
+    --sans: "Geist", system-ui, sans-serif;
+    --mono: "Geist Mono", ui-monospace, monospace;
+
+    --gutter: clamp(16px, 4.5vw, 72px);
+    --ease: cubic-bezier(.16, 1, .3, 1);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--black); color: #fff; font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--red); color: #fff; }
+  :focus-visible { outline: 1px solid var(--red); outline-offset: 3px; }
+
+  /* ---------- slide surfaces ---------- */
+  .deck { position: relative; height: 100vh; height: 100dvh; overflow: hidden; }
+  .slide {
+    --fg: #fff; --fg-2: var(--grey-on-dark); --rule: var(--line-dark); --bg: var(--black); --dots: rgba(255,255,255,.16);
+    position: absolute; inset: 0;
+    display: none;
+    padding: 96px var(--gutter) 88px;
+    background-color: var(--bg);
+    background-image: radial-gradient(circle, var(--dots) 1px, transparent 1.4px);
+    background-size: 28px 28px;
+    background-position: center;
+    color: var(--fg);
+  }
+  .slide.light { --fg: var(--black); --fg-2: var(--grey); --rule: var(--line-light); --bg: var(--paper); --dots: rgba(4,4,4,.13); }
+  .slide.active { display: grid; }
+  .slide.active .enter { animation: enter .7s var(--ease) both; }
+  .slide.active .enter:nth-child(2) { animation-delay: .06s; }
+  .slide.active .enter:nth-child(3) { animation-delay: .12s; }
+  @keyframes enter { from { opacity: 0; filter: blur(6px); transform: translateY(10px); } }
+
+  /* ---------- chrome (Nothing-style pill bar) ---------- */
+  .chrome {
+    position: fixed; z-index: 10; top: 16px; left: 50%; transform: translateX(-50%);
+    width: min(600px, calc(100% - 32px)); height: 44px;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+    padding: 0 16px; border-radius: 6px;
+    background: rgba(216,217,217,.86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    color: var(--black); font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .04em;
+  }
+  .chrome .brand { font: 800 17px/1 var(--dot); letter-spacing: .02em; }
+  .chrome .right { justify-self: end; font-variant-numeric: tabular-nums; }
+
+  /* ---------- dot progress (signature) ---------- */
+  .progress {
+    position: fixed; z-index: 10; bottom: 24px; left: var(--gutter); right: var(--gutter);
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .04em;
+    color: var(--chrome-fg, var(--grey-on-dark)); transition: color .4s;
+  }
+  .dots { display: flex; gap: 10px; }
+  .dots button {
+    width: 18px; height: 18px; padding: 0; border: 0; background: none; cursor: pointer; color: inherit;
+    display: grid; place-items: center;
+  }
+  .dots button::after {
+    content: ""; width: 6px; height: 6px; border-radius: 50%;
+    background: currentColor; opacity: .35; transition: opacity .3s, transform .4s var(--ease), background .3s;
+  }
+  .dots button:hover::after { opacity: .8; }
+  .dots button[aria-current="true"]::after { background: var(--red); opacity: 1; transform: scale(1.5); }
+  .nav-btns { display: flex; gap: 8px; }
+  .nav-btns button {
+    width: 36px; height: 36px; border-radius: 4px; cursor: pointer;
+    border: 1px solid currentColor; background: none; color: inherit;
+    display: grid; place-items: center; transition: background .2s, color .2s;
+  }
+  .nav-btns button:hover { background: var(--red); border-color: var(--red); color: #fff; }
+  .nav-btns svg { width: 14px; height: 14px; }
+
+  /* ---------- type ---------- */
+  .label { font: 500 11px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--fg-2); }
+  .serif { font-family: var(--serif); font-weight: 400; letter-spacing: -.01em; line-height: 1.02; margin: 0; text-wrap: balance; }
+  .d1 { font-size: clamp(48px, 7.4vw, 96px); }
+  .d2 { font-size: clamp(36px, 4.6vw, 64px); }
+  .d3 { font-size: clamp(28px, 3.2vw, 44px); line-height: 1.1; }
+  .serif em { font-style: italic; }
+  .matrix { font-family: var(--dot); font-weight: 800; line-height: .9; margin: 0; font-variant-numeric: tabular-nums; }
+  p { font-size: clamp(15px, 1.25vw, 18px); line-height: 1.6; margin: 0; color: var(--fg-2); max-width: 62ch; }
+  p strong, li strong { color: var(--fg); font-weight: 500; }
+  code { white-space: nowrap; font: 400 .88em var(--mono); color: var(--fg); background: color-mix(in srgb, var(--fg) 7%, transparent); padding: .1em .4em; border-radius: 3px; }
+  pre {
+    margin: 0; font: 400 clamp(12px, 1vw, 14px)/1.7 var(--mono); color: var(--fg);
+    padding: 20px 22px; border-radius: 6px; overflow: auto;
+    background: color-mix(in srgb, var(--fg) 5%, var(--bg));
+    border: 1px solid var(--rule);
+  }
+  pre .c { color: var(--fg-2); }
+  pre .k { color: var(--red); }
+
+  /* ---------- layouts ---------- */
+  .cover { align-content: center; gap: 40px; }
+  .cover .matrix { font-size: clamp(88px, 17vw, 240px); letter-spacing: -.02em; }
+  .cover .matrix .pix { display: inline-block; width: .1em; height: .1em; margin: 0 .12em; background: var(--red); vertical-align: baseline; }
+  .meta { display: flex; flex-wrap: wrap; gap: 12px 48px; border-top: 1px solid var(--rule); padding-top: 20px; }
+  .meta div { display: grid; gap: 6px; }
+  .meta b { font: 500 14px var(--mono); color: var(--fg); }
+
+  .step { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 72px); align-items: center; }
+  .step .text { display: grid; gap: 22px; align-content: center; }
+  .step .num { font-size: clamp(72px, 9vw, 132px); color: var(--fg); }
+  .step .num small { font-size: max(.32em, 20px); color: var(--fg-2); margin-left: .2em; }
+  .points { list-style: none; padding: 0; margin: 0; display: grid; border-top: 1px solid var(--rule); }
+  .points li { padding: 12px 0; border-bottom: 1px solid var(--rule); font-size: clamp(14px, 1.15vw, 16px); line-height: 1.55; color: var(--fg-2); }
+
+  figure { margin: 0; display: grid; gap: 10px; min-width: 0; }
+  .frame { border-radius: 6px; overflow: hidden; background: var(--ink-2); box-shadow: 0 30px 60px -20px rgba(0,0,0,.6); }
+  .frame img { display: block; width: 100%; height: auto; max-height: calc(100dvh - 260px); object-fit: contain; object-position: top left; }
+  figcaption { display: flex; justify-content: space-between; gap: 12px; }
+  .stack { display: grid; gap: 14px; }
+  .stack .frame img { max-height: calc((100dvh - 300px) / 2); }
+
+  .brief { align-content: center; gap: 56px; }
+  .spec { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--rule); }
+  .spec div { padding: 18px 20px 0 0; display: grid; gap: 8px; align-content: start; }
+  .spec div + div { padding-left: 20px; border-left: 1px solid var(--rule); }
+  .spec p { font-size: 15px; }
+
+  .table-wrap { align-content: center; gap: 36px; }
+  table { border-collapse: collapse; width: 100%; max-width: 1100px; font-size: clamp(14px, 1.2vw, 17px); }
+  th, td { text-align: left; padding: 14px 16px 14px 0; border-bottom: 1px solid var(--rule); vertical-align: baseline; }
+  th { font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--fg-2); }
+  td:first-child { font: 500 13px var(--mono); color: var(--fg-2); width: 90px; font-variant-numeric: tabular-nums; }
+  td.ok { width: 40px; text-align: right; }
+  td.ok i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+
+  .reflect { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(28px, 5vw, 96px); align-content: center; }
+  .reflect .q { display: grid; gap: 28px; align-content: start; }
+  .reflect .q .matrix { font-size: clamp(56px, 6vw, 88px); color: var(--red); }
+  .reflect .a { display: grid; gap: 18px; align-content: start; padding-top: 8px; }
+  .reflect .a p { color: var(--fg); opacity: .82; }
+  .pairs { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--rule); }
+  .pairs div { padding: 16px 20px 16px 0; border-bottom: 1px solid var(--rule); display: grid; gap: 6px; }
+  .pairs div:nth-child(even) { padding-left: 20px; border-left: 1px solid var(--rule); }
+  .pairs p { font-size: 15px; }
+
+  .diagram { width: 100%; height: auto; max-width: 560px; color: var(--fg); }
+
+  .closing { align-content: center; gap: 32px; }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 900px) {
+    .slide { padding: 80px 16px 96px; overflow-y: auto; align-content: start !important; }
+    .step, .reflect { grid-template-columns: 1fr; }
+    .spec { grid-template-columns: 1fr 1fr; }
+    .spec div:nth-child(3) { padding-left: 0; border-left: 0; }
+    .pairs { grid-template-columns: 1fr; }
+    .pairs div:nth-child(even) { padding-left: 0; border-left: 0; }
+    .dots { display: none; }
+    .progress { justify-content: flex-end; }
+    .chrome .left { display: none; }
+    .chrome { grid-template-columns: auto 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .slide.active .enter { animation: none; }
+  }
+  @media print {
+    .deck { height: auto; overflow: visible; }
+    .slide { display: grid !important; position: relative; min-height: 100vh; break-after: page; }
+    .chrome, .progress { display: none; }
+  }
+
+  /* ---------- lab05 ---------- */
+  .stack .frame { justify-self: start; }
+  .stack .frame img { width: auto; max-width: 100%; }
+  .wide { width: 100%; height: auto; color: var(--fg); }
+  .sep { font-family: var(--sans); font-weight: 500; }
+
+  /* the whole pipeline: five stages, each leaves an artifact */
+  .flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--rule); max-width: 1280px; }
+  .flow li { padding: 22px 20px 0 0; display: grid; gap: 12px; align-content: start; }
+  .flow li + li { padding-left: 20px; border-left: 1px solid var(--rule); }
+  .flow .n { font: 800 44px/1 var(--dot); color: var(--fg); }
+  .flow li:last-child .n { color: var(--red); }
+  .flow h3 { margin: 0; font: 400 clamp(22px, 2vw, 30px)/1.1 var(--serif); color: var(--fg); text-wrap: balance; }
+  .flow p { font-size: 15px; }
+  .flow code { white-space: normal; }
+
+  .sources td:first-child { width: auto; white-space: nowrap; }
+  .sources td:nth-child(2) { font: 500 15px var(--mono); color: var(--fg); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  /* before / after of the cleaning */
+  .ba { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--rule); }
+  .ba li { display: grid; grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr); gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--rule); align-items: center; }
+  .ba .from { font: 400 13px/1.45 var(--mono); color: var(--fg-2); overflow-wrap: anywhere; }
+  .ba .to { display: grid; gap: 3px; }
+  .ba .to b { font: 500 13px/1.45 var(--mono); color: var(--fg); overflow-wrap: anywhere; }
+  .ba .to span { font-size: 13px; line-height: 1.4; color: var(--fg-2); }
+  .ba svg { width: 22px; height: 12px; color: var(--red); }
+
+  .const { max-width: 820px; }
+  .rel img { max-height: calc(100dvh - 250px); }
+
+  .checks td:first-child { width: auto; }
+  .checks td { font-variant-numeric: tabular-nums; }
+  .checks td.zero { font: 500 17px/1 var(--mono); color: var(--red); }
+  .right-col { display: grid; gap: 18px; min-width: 0; }
+
+  /* the join trap: the right total against the multiplied one */
+  .versus { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--rule); }
+  .versus div { padding: 16px 20px 16px 0; display: grid; gap: 10px; align-content: start; }
+  .versus div + div { padding-left: 20px; border-left: 1px solid var(--rule); }
+  .versus .matrix { font-size: clamp(30px, 3vw, 46px); color: var(--fg); }
+  .versus div + div .matrix { color: var(--red); }
+  .versus p { grid-column: 1 / -1; font-size: 14px; padding-top: 4px; }
+
+  @media (max-width: 900px) {
+    .flow { grid-template-columns: 1fr; }
+    .flow li + li { padding-left: 0; border-left: 0; border-top: 1px solid var(--rule); padding-top: 18px; }
+    .flow li { padding-bottom: 18px; }
+    .sources th:nth-child(3), .sources td:nth-child(3) { display: none; }
+    .versus { grid-template-columns: 1fr; }
+    .versus div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--rule); }
+  }
+</style>
+</head>
+<body>
+
+<header class="chrome" aria-label="Presentación">
+  <span class="left" id="section">Inicio</span>
+  <span class="brand">SMARTTOUR</span>
+  <span class="right" id="counter">01 / 10</span>
+</header>
+
+<main class="deck">
+
+  <!-- 01 · Portada -->
+  <section class="slide cover active" data-section="Inicio">
+    <h1 class="matrix enter" data-scramble aria-label="Lab 05">LAB<span class="pix" aria-hidden="true"></span>05</h1>
+    <p class="serif d2 enter" style="max-width:18ch;color:var(--fg)">De cuatro CSV <em>a un cuadro de mando</em>.</p>
+    <div class="meta enter">
+      <div><span class="label">Parte A · 05a</span><b>Diseño del Data Warehouse</b></div>
+      <div><span class="label">Parte B · 05c</span><b>Base de datos, vistas y BI</b></div>
+      <div><span class="label">Herramientas</span><b>pandas · PostgreSQL 17 · Metabase</b></div>
+    </div>
+  </section>
+
+  <!-- 02 · El proceso -->
+  <section class="slide light brief" data-section="El proceso">
+    <div class="enter" style="display:grid;gap:18px">
+      <h2 class="serif d2">El proceso, <em>de principio a fin</em></h2>
+      <p>Cada paso deja un resultado que usa el siguiente, y todos se pueden repetir desde cero con un script.</p>
+    </div>
+    <ol class="flow enter">
+      <li><span class="n">01</span><h3>Ingesta</h3><p>Cuatro CSV de datos abiertos de la Junta, cada uno con su formato.</p><span class="label">datasets/smartTourData</span></li>
+      <li><span class="n">02</span><h3>Limpieza</h3><p>Normalizar nombres, filtrar y dar a cada fila el código de su municipio.</p><span class="label">clean_datasets.py</span></li>
+      <li><span class="n">03</span><h3>Modelo relacional</h3><p>Las fuentes limpias en PostgreSQL, con claves y relaciones.</p><span class="label">schema public</span></li>
+      <li><span class="n">04</span><h3>Data Warehouse</h3><p>Tres procesos medidos en una constelación de hechos.</p><span class="label">schema dw</span></li>
+      <li><span class="n">05</span><h3>BI</h3><p>Vistas analíticas y un cuadro de mando en Metabase.</p><span class="label">vistas · Metabase</span></li>
+    </ol>
+  </section>
+
+  <!-- 03 · Ingesta -->
+  <section class="slide table-wrap" data-section="01 · Ingesta">
+    <div class="enter" style="display:grid;gap:16px">
+      <p class="matrix num" data-scramble style="font-size:clamp(56px,6vw,88px)">01</p>
+      <h2 class="serif d2">Cuatro fuentes, <em>cuatro formatos</em></h2>
+      <p>Antes de tocar nada, un análisis exploratorio (<code>01_EDA_Datasets.ipynb</code>) para conocer el tamaño, los nulos y los problemas de cada fichero.</p>
+    </div>
+    <table class="sources enter">
+      <thead><tr><th>Fuente</th><th>Filas</th><th>Qué trae</th><th>Qué hay que resolver</th></tr></thead>
+      <tbody>
+        <tr><td>municipios</td><td>2<span class="sep">.</span>248</td><td>Municipio, provincia, población, coordenadas</td><td>Latin-1 y coma decimal. Es la tabla que unirá al resto.</td></tr>
+        <tr><td>registro de turismo</td><td>35<span class="sep">.</span>930</td><td>Todo el registro: hoteles, bares, agencias…</td><td>14 tipos mezclados, un 47 % de celdas vacías y provincias de fuera de CyL.</td></tr>
+        <tr><td>monumentos</td><td>1<span class="sep">.</span>378</td><td>Tipo, época, descripción, coordenadas</td><td>Descripciones en HTML y 4 monumentos repetidos.</td></tr>
+        <tr><td>oficinas de turismo</td><td>263</td><td>Nombre, ámbito, localidad</td><td>Sin identificador, y una oficina en Madrid.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 04 · Limpieza -->
+  <section class="slide step" data-section="02 · Limpieza">
+    <div class="text enter">
+      <p class="matrix num" data-scramble>02</p>
+      <h2 class="serif d3">Limpiar es <em>poder cruzar</em></h2>
+      <ul class="points">
+        <li>Cada fuente escribe los lugares a su manera. La limpieza crea una <strong>clave de cruce</strong> (sin tildes, en minúsculas y con el artículo delante) y da a cada fila el <code>cod_ine</code> de su municipio.</li>
+        <li>Se queda solo lo que interesa: el registro de turismo pasa de 35.930 filas a los <strong>12.688 alojamientos</strong> de Castilla y León.</li>
+        <li>Al final, solo 2 monumentos y 1 oficina se quedan sin municipio. El script comprueba sus reglas antes de escribir los CSV limpios.</li>
+      </ul>
+    </div>
+    <figure class="enter">
+      <ol class="ba">
+        <li><span class="from">ÁVILA</span><svg viewBox="0 0 22 12" aria-label="pasa a"><path d="M0 6h20M15 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="to"><b>Ávila</b><span>Nombre oficial de la provincia</span></span></li>
+        <li><span class="from">Barraco (El) · EL BARRACO</span><svg viewBox="0 0 22 12" aria-label="pasa a"><path d="M0 6h20M15 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="to"><b>el barraco → 05022</b><span>Misma clave en las dos fuentes, y su código INE</span></span></li>
+        <li><span class="from">Orbaneja del Castillo (Valle de Sedano)</span><svg viewBox="0 0 22 12" aria-label="pasa a"><path d="M0 6h20M15 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="to"><b>Valle de Sedano</b><span>El municipio está entre paréntesis</span></span></li>
+        <li><span class="from">&lt;p align="justify"&gt;Es una catedral-castillo…</span><svg viewBox="0 0 22 12" aria-label="pasa a"><path d="M0 6h20M15 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="to"><b>Es una catedral-castillo…</b><span>Sin etiquetas HTML</span></span></li>
+        <li><span class="from">Si · (vacío)</span><svg viewBox="0 0 22 12" aria-label="pasa a"><path d="M0 6h20M15 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="to"><b>true · false</b><span>Distintivos como la Q de Calidad</span></span></li>
+        <li><span class="from">35.930 registros</span><svg viewBox="0 0 22 12" aria-label="pasa a"><path d="M0 6h20M15 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="to"><b>12.688 alojamientos</b><span>Solo alojamientos de Castilla y León</span></span></li>
+      </ol>
+      <figcaption class="label"><span>Datos en bruto → datasets/clean</span><span>scripts/clean_datasets.py</span></figcaption>
+    </figure>
+  </section>
+
+  <!-- 05 · Modelo relacional -->
+  <section class="slide step" data-section="03 · Modelo relacional">
+    <div class="text enter">
+      <p class="matrix num" data-scramble>03</p>
+      <h2 class="serif d3">Primero, las fuentes <em>en orden</em></h2>
+      <ul class="points">
+        <li><code>municipios</code> en el centro y relaciones <strong>1:N</strong> con alojamientos, monumentos y oficinas, mediante la clave foránea <code>cod_ine</code>.</li>
+        <li><code>COPY</code> carga los CSV limpios. Las claves foráneas rechazan cualquier fila de un municipio que no exista.</li>
+        <li>Un hallazgo: <code>n_registro</code> repite 4.941 valores, porque la Junta numera por tipo de establecimiento. La clave natural es la pareja <strong>(tipo, n_registro)</strong>.</li>
+      </ul>
+    </div>
+    <figure class="rel enter">
+      <div class="frame"><img src="img/modelo-relacional.png" alt="Modelo entidad-relación: municipios en el centro, relacionada uno a muchos con hoteles, monumentos y oficinas de turismo por cod_ine"></div>
+      <figcaption class="label"><span>schema public</span><span>sql/01_schema.sql · sql/02_load.sql</span></figcaption>
+    </figure>
+  </section>
+
+  <!-- 06 · Data Warehouse -->
+  <section class="slide light step" data-section="04 · Data Warehouse">
+    <div class="text enter">
+      <p class="matrix num" data-scramble>04<small>/modelo</small></p>
+      <h2 class="serif d3">Del catálogo <em>al hecho</em></h2>
+      <ul class="points">
+        <li>Las fuentes describen lo que existe, pero no registran nada que ocurra. Los hechos se <strong>simulan</strong> con semilla fija a partir de datos reales: plazas, tipo de monumento, población, estacionalidad.</li>
+        <li>Un hecho por proceso, cada uno con su <strong>grano</strong>: una reserva, una oficina en un día, un monumento en un día.</li>
+        <li><code>dim_fecha</code> y <code>dim_municipio</code> son <strong>compartidas</strong> por los tres, y eso permite compararlos. En las reservas, <code>dim_fecha</code> cumple tres papeles: reserva, entrada y salida.</li>
+      </ul>
+    </div>
+    <figure class="enter">
+      <svg class="wide const" viewBox="0 0 840 390" role="img" aria-label="Tres tablas de hechos: reservas, visitas a oficinas y visitas a monumentos. Encima de cada una, sus dimensiones propias. Debajo, dim_fecha y dim_municipio, compartidas por las tres.">
+        <g font-family="Geist Mono, monospace" font-size="11" fill="currentColor">
+          <!-- own dimensions -->
+          <g fill="none" stroke="currentColor">
+            <rect x="10.5" y="10.5" width="84" height="40" rx="20"/>
+            <rect x="98.5" y="10.5" width="84" height="40" rx="20"/>
+            <rect x="186.5" y="10.5" width="84" height="40" rx="20"/>
+            <rect x="345.5" y="10.5" width="150" height="40" rx="20"/>
+            <rect x="640.5" y="10.5" width="120" height="40" rx="20"/>
+            <path d="M52.5 51v59 M140.5 51v59 M228.5 51v59 M420.5 51v59 M700.5 51v59" stroke-dasharray="2 4" stroke-linecap="round"/>
+          </g>
+          <text x="52.5" y="35" text-anchor="middle">alojamiento</text>
+          <text x="140.5" y="35" text-anchor="middle">canal</text>
+          <text x="228.5" y="35" text-anchor="middle">procedencia</text>
+          <text x="420.5" y="35" text-anchor="middle">oficina_turismo</text>
+          <text x="700.5" y="35" text-anchor="middle">monumento</text>
+
+          <!-- facts -->
+          <rect x="10" y="110" width="260" height="92" rx="6" fill="#040404"/>
+          <rect x="290" y="110" width="260" height="92" rx="6" fill="#040404"/>
+          <rect x="570" y="110" width="260" height="92" rx="6" fill="#040404"/>
+          <g fill="#f4f4f4">
+            <text x="26" y="134" letter-spacing=".04em" opacity=".7">fact_reservas</text>
+            <text x="26" y="166" font-family="Instrument Serif, serif" font-size="22">Una reserva</text>
+            <text x="26" y="190" fill="#d71921">150.000 filas</text>
+            <text x="306" y="134" letter-spacing=".04em" opacity=".7">fact_visitas_oficinas</text>
+            <text x="306" y="166" font-family="Instrument Serif, serif" font-size="22">Una oficina en un día</text>
+            <text x="306" y="190" fill="#d71921">165.515 filas</text>
+            <text x="586" y="134" letter-spacing=".04em" opacity=".7">fact_visitas_monumentos</text>
+            <text x="586" y="166" font-family="Instrument Serif, serif" font-size="22">Un monumento en un día</text>
+            <text x="586" y="190" fill="#d71921">271.630 filas</text>
+          </g>
+
+          <!-- shared bus to the conformed dimensions -->
+          <path d="M140 202v52 M420 202v52 M700 202v52 M140 254h560 M280 254v42 M560 254v42" fill="none" stroke="#d71921" stroke-width="1.5"/>
+          <rect x="170.5" y="296.5" width="220" height="48" rx="6" fill="none" stroke="currentColor"/>
+          <rect x="450.5" y="296.5" width="220" height="48" rx="6" fill="none" stroke="currentColor"/>
+          <circle cx="190" cy="320.5" r="4" fill="#d71921"/>
+          <circle cx="470" cy="320.5" r="4" fill="#d71921"/>
+          <text x="204" y="325" font-size="13">dim_fecha</text>
+          <text x="484" y="325" font-size="13">dim_municipio</text>
+          <text x="420" y="378" text-anchor="middle" letter-spacing=".06em" opacity=".6">DIMENSIONES COMPARTIDAS (CONFORMADAS)</text>
+        </g>
+      </svg>
+      <figcaption class="label"><span>schema dw · constelación</span><span>3 hechos · 7 dimensiones</span></figcaption>
+    </figure>
+  </section>
+
+  <!-- 07 · Carga e integridad -->
+  <section class="slide step" data-section="04 · Carga">
+    <div class="text enter">
+      <p class="matrix num" data-scramble>04<small>/carga</small></p>
+      <h2 class="serif d3">Cargar, y después <em>comprobar</em></h2>
+      <ul class="points">
+        <li><code>generate_dw.py</code> escribe los CSV y <code>COPY</code> los carga: primero las dimensiones y después los hechos, que las referencian.</li>
+        <li>Ninguna fila huérfana, y se cumplen las reglas de negocio: visitas = entradas + gratuitas, y cada visita en el municipio real de su monumento.</li>
+        <li>Es <strong>reproducible</strong>: volver a generar los datos produce exactamente los mismos ficheros.</li>
+      </ul>
+    </div>
+    <figure class="right-col enter">
+<pre><span class="c">-- sql/04_dw_load.sql · primero las dimensiones</span>
+<span class="k">COPY</span> dw.dim_municipio
+FROM '/smarttour/datasets/dw/dim_municipio.csv'
+WITH (FORMAT csv, HEADER true);
+<span class="c">-- … y después los hechos</span>
+<span class="k">COPY</span> dw.fact_visitas_monumentos
+FROM '/smarttour/datasets/dw/fact_visitas_monumentos.csv'
+WITH (FORMAT csv, HEADER true);</pre>
+      <table class="checks">
+        <thead><tr><th>Hecho</th><th>Filas</th><th>Claves foráneas</th><th>Huérfanas</th></tr></thead>
+        <tbody>
+          <tr><td>fact_reservas</td><td>150.000</td><td>7</td><td class="zero">0</td></tr>
+          <tr><td>fact_visitas_oficinas</td><td>165.515</td><td>3</td><td class="zero">0</td></tr>
+          <tr><td>fact_visitas_monumentos</td><td>271.630</td><td>3</td><td class="zero">0</td></tr>
+        </tbody>
+      </table>
+    </figure>
+  </section>
+
+  <!-- 08 · Vistas -->
+  <section class="slide step" data-section="05 · Vistas">
+    <div class="text enter">
+      <p class="matrix num" data-scramble>05<small>/vistas</small></p>
+      <h2 class="serif d3">Agregar antes <em>de unir</em></h2>
+      <ul class="points">
+        <li>Encima del Data Warehouse, una capa de <strong>16 vistas</strong>: las diez consultas del enunciado y otras de reservas. Nadie vuelve a escribir los mismos JOIN y GROUP BY.</li>
+        <li>Para comparar procesos no se pueden unir los hechos fila a fila: cada visita se repetiría una vez por cada reserva del mismo municipio y mes.</li>
+        <li>Cada <strong>CTE</strong> agrega un hecho por municipio y año, y después se unen los agregados. Los totales cuadran con cada tabla.</li>
+        <li>Además: una vista materializada (de 39 ms a 0,8 ms) y SCD tipo 2 para que un cambio de categoría no borre la historia.</li>
+      </ul>
+    </div>
+    <figure class="right-col enter">
+      <div class="versus">
+        <div><span class="label">Cada hecho por separado</span><span class="matrix">286<span class="sep">.</span>184</span></div>
+        <div><span class="label">Unir antes de sumar</span><span class="matrix">143<span class="sep">.</span>092<span class="sep">.</span>000</span></div>
+        <p>Visitas a monumentos de Salamanca en agosto de 2025. El error es exactamente ×500: las reservas de ese mes.</p>
+      </div>
+<pre><span class="c">-- vw_actividad_turistica_municipio (resumida)</span>
+<span class="k">WITH</span> reservas   <span class="k">AS</span> (… <span class="k">GROUP BY</span> municipio_key, anio),
+     oficinas   <span class="k">AS</span> (… <span class="k">GROUP BY</span> municipio_key, anio),
+     monumentos <span class="k">AS</span> (… <span class="k">GROUP BY</span> municipio_key, anio)
+<span class="k">SELECT</span> …
+FROM municipio_anio
+LEFT JOIN reservas   USING (municipio_key, anio)
+LEFT JOIN oficinas   USING (municipio_key, anio)
+LEFT JOIN monumentos USING (municipio_key, anio);</pre>
+    </figure>
+  </section>
+
+  <!-- 09 · BI -->
+  <section class="slide light step" data-section="05 · BI">
+    <div class="text enter">
+      <p class="matrix num" data-scramble>05<small>/BI</small></p>
+      <h2 class="serif d3">El cuadro de mando <em>lee las vistas</em></h2>
+      <ul class="points">
+        <li>Power BI no tiene versión para macOS, así que usamos <strong>Metabase</strong>: un contenedor más del laboratorio, conectado a la misma base.</li>
+        <li><code>setup_metabase.py</code> crea por la API la conexión, 18 preguntas y el cuadro de mando. Se puede repetir desde cero.</li>
+        <li>Cada gráfico es un <code>SELECT</code> sobre una vista. Si cambia la lógica, se cambia en la base y el cuadro la recoge.</li>
+      </ul>
+    </div>
+    <figure class="stack enter">
+      <div class="frame"><img src="img/metabase-reservas.png" alt="Cuadro de mando en Metabase: cifras clave, ingresos por mes, turistas por provincia, reservas hechas frente a llegadas y reservas por canal"></div>
+      <div class="frame"><img src="img/metabase-visitas.png" alt="Cuadro de mando en Metabase: visitas a monumentos por mes, ingresos por tipo de monumento, monumentos más visitados y actividad por municipio"></div>
+      <figcaption class="label"><span>Metabase · SmartTour · Turismo en Castilla y León</span><span>18 preguntas sobre dw</span></figcaption>
+    </figure>
+  </section>
+
+  <!-- 10 · Cierre -->
+  <section class="slide closing" data-section="Cierre">
+    <p class="serif d1 enter" style="max-width:15ch;color:var(--fg)">Limpiar para cruzar. <em>Agregar antes de unir.</em></p>
+    <p class="enter">Los datos de partida eran cuatro catálogos que no hablaban el mismo idioma. Al final, un mismo código de municipio los une, una constelación de hechos mide tres procesos y un cuadro de mando los compara. Los hechos son simulados, pero cada paso del proceso se puede repetir y comprobar con un script.</p>
+  </section>
+
+</main>
+
+<nav class="progress" aria-label="Navegación de diapositivas">
+  <div class="dots" id="dots"></div>
+  <div class="nav-btns">
+    <button id="prev" aria-label="Diapositiva anterior"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 3 5 8l5 5"/></svg></button>
+    <button id="next" aria-label="Diapositiva siguiente"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 3 5 5-5 5"/></svg></button>
+  </div>
+</nav>
+
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  const dots = document.getElementById('dots');
+  const progress = document.querySelector('.progress');
+  const counter = document.getElementById('counter');
+  const section = document.getElementById('section');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pad = (n) => String(n).padStart(2, '0');
+  let current = 0;
+
+  slides.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.setAttribute('aria-label', `Ir a la diapositiva ${i + 1}: ${s.dataset.section}`);
+    b.onclick = () => show(i);
+    dots.appendChild(b);
+  });
+
+  // Dot-matrix numbers resolve from random glyphs, like an LED display booting.
+  const scramble = (el) => {
+    if (reduceMotion) return;
+    const nodes = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim());
+    nodes.forEach((node) => {
+      const target = node.textContent;
+      const glyphs = '0123456789#%*+';
+      let frame = 0;
+      const tick = () => {
+        frame++;
+        node.textContent = [...target].map((ch, i) =>
+          frame > 4 + i * 3 || ch === '.' ? ch : glyphs[Math.floor(Math.random() * glyphs.length)]
+        ).join('');
+        if (frame <= 4 + target.length * 3) requestAnimationFrame(tick);
+      };
+      tick();
+    });
+  };
+
+  function show(i) {
+    current = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, k) => s.classList.toggle('active', k === current));
+    [...dots.children].forEach((d, k) => d.setAttribute('aria-current', k === current));
+    const slide = slides[current];
+    counter.textContent = `${pad(current + 1)} / ${pad(slides.length)}`;
+    section.textContent = slide.dataset.section;
+    progress.style.setProperty('--chrome-fg', slide.classList.contains('light') ? '#595a5a' : '#b1b3b3');
+    slide.querySelectorAll('[data-scramble]').forEach(scramble);
+    if (location.hash !== `#${current + 1}`) history.replaceState(null, '', `#${current + 1}`);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); show(current + 1); }
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); show(current - 1); }
+    if (e.key === 'Home') show(0);
+    if (e.key === 'End') show(slides.length - 1);
+  });
+  document.getElementById('prev').onclick = () => show(current - 1);
+  document.getElementById('next').onclick = () => show(current + 1);
+  const fromHash = () => show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+</script>
+</body>
+</html>
