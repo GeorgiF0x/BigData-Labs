@@ -203,14 +203,63 @@
   .sources td:first-child { width: auto; white-space: nowrap; }
   .sources td:nth-child(2) { font: 500 15px var(--mono); color: var(--fg); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-  /* before / after of the cleaning */
-  .ba { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--rule); }
-  .ba li { display: grid; grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr); gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--rule); align-items: center; }
-  .ba .from { font: 400 13px/1.45 var(--mono); color: var(--fg-2); overflow-wrap: anywhere; }
-  .ba .to { display: grid; gap: 3px; }
-  .ba .to b { font: 500 13px/1.45 var(--mono); color: var(--fg); overflow-wrap: anywhere; }
-  .ba .to span { font-size: 13px; line-height: 1.4; color: var(--fg-2); }
-  .ba svg { width: 22px; height: 12px; color: var(--red); }
+  /* methodology: six steps in a 3 x 2 grid */
+  .method { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--rule); max-width: 1280px; }
+  .method li { padding: 18px 22px 18px 0; display: grid; gap: 8px; align-content: start; border-bottom: 1px solid var(--rule); }
+  .method li:not(:nth-child(3n + 1)) { padding-left: 22px; border-left: 1px solid var(--rule); }
+  .method .n { font: 800 30px/1 var(--dot); color: var(--red); }
+  .method h3 { margin: 0; font: 400 clamp(21px, 1.8vw, 27px)/1.1 var(--serif); color: var(--fg); }
+  .method p { font-size: 14.5px; line-height: 1.5; }
+
+  /* per-file: key figures, then defect -> fix */
+  .facts { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--rule); }
+  .facts div { padding: 12px 16px 12px 0; border-bottom: 1px solid var(--rule); display: grid; gap: 4px; }
+  .facts div:nth-child(even) { padding-left: 16px; border-left: 1px solid var(--rule); }
+  .facts b { font: 500 15px/1.3 var(--mono); color: var(--fg); font-variant-numeric: tabular-nums; }
+  .fix { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--rule); }
+  .fix li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px; padding: 11px 0; border-bottom: 1px solid var(--rule); align-items: start; }
+  .fix li.head { padding: 0 0 8px; }
+  .fix .f { display: grid; gap: 3px; }
+  .fix .f b { font-size: 15px; line-height: 1.35; font-weight: 500; color: var(--fg); }
+  .fix .f span { font: 400 12px/1.45 var(--mono); color: var(--fg-2); }
+  .fix .s { font-size: 14.5px; line-height: 1.5; color: var(--fg-2); }
+  .fix code { white-space: normal; }
+
+  .rates td:first-child { width: auto; }
+  .rates td { font-variant-numeric: tabular-nums; }
+  .rates td.to { font: 500 16px var(--mono); color: var(--red); }
+
+  /* charts exported from the EDA notebook: light surface, no dark frame */
+  .frame.flat { background: #fcfcfb; box-shadow: none; border: 1px solid var(--rule); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; max-width: 1240px; }
+  .pair figcaption { grid-column: 1 / -1; }
+  .pair .frame img { max-height: calc(100dvh - 380px); }
+
+  /* star / snowflake / constellation side by side */
+  .models { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; max-width: 1280px; }
+  .models > li { background: #fff; border: 1px solid var(--rule); border-radius: 10px; padding: 16px 18px 18px; display: grid; gap: 10px; align-content: start; }
+  .models > li.ours { border-color: var(--red); }
+  .models svg { width: 100%; max-width: 210px; height: auto; color: var(--fg); }
+  .models h3 { margin: 0; font: 400 clamp(24px, 2.2vw, 32px)/1.1 var(--serif); color: var(--fg); }
+  .models p { font-size: 15px; }
+  .models .ours > h3, .models .ours > .label { color: var(--red); }
+
+  /* four key terms in one strip */
+  .glossary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; border-top: 1px solid var(--rule); max-width: 1280px; }
+  .glossary div { padding: 12px 20px 0 0; display: grid; gap: 4px; align-content: start; }
+  .glossary div + div { padding-left: 20px; border-left: 1px solid var(--rule); }
+  .glossary dt { font: 400 clamp(19px, 1.6vw, 23px)/1.15 var(--serif); color: var(--fg); }
+  .glossary dd { margin: 0; font-size: 14px; line-height: 1.45; color: var(--fg-2); }
+
+  /* ours: a highlighted card with pros and cons inside */
+  .procon { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--rule); }
+  .procon > div { padding: 10px 12px 0 0; display: grid; gap: 6px; align-content: start; }
+  .procon > div + div { padding-left: 12px; border-left: 1px solid var(--rule); }
+  .procon ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+  .procon li { font-size: 13.5px; line-height: 1.4; color: var(--fg); padding-left: 13px; position: relative; }
+  .procon li::before { content: ""; position: absolute; left: 0; top: .55em; width: 5px; height: 5px; border-radius: 50%; background: var(--fg); }
+  .procon .con li::before { background: var(--red); }
+  .procon .con > .label { color: var(--red); }
 
   .const { max-width: 820px; }
   .rel img { max-height: calc(100dvh - 250px); }
@@ -228,11 +277,31 @@
   .versus div + div .matrix { color: var(--red); }
   .versus p { grid-column: 1 / -1; font-size: 14px; padding-top: 4px; }
 
+  /* short screens (e.g. 1280 x 720 projectors): tighten the densest grids */
+  @media (min-width: 901px) and (max-height: 780px) {
+    .brief { gap: 20px; }
+    .method li { padding-block: 12px; gap: 6px; }
+    .method p { font-size: 13.5px; }
+    .models svg { max-width: 135px; }
+    .glossary div { padding-top: 8px; }
+    .models h3 { font-size: 22px; }
+    .models > li { gap: 6px; padding: 12px 14px; }
+    .models p, .glossary dd { font-size: 13px; }
+  }
   @media (max-width: 900px) {
     .flow { grid-template-columns: 1fr; }
     .flow li + li { padding-left: 0; border-left: 0; border-top: 1px solid var(--rule); padding-top: 18px; }
     .flow li { padding-bottom: 18px; }
-    .sources th:nth-child(3), .sources td:nth-child(3) { display: none; }
+    .sources th:nth-child(6), .sources td:nth-child(6) { display: none; }
+    .method { grid-template-columns: 1fr; }
+    .glossary { grid-template-columns: 1fr 1fr; }
+    .glossary div:nth-child(3) { padding-left: 0; border-left: 0; }
+    .models { grid-template-columns: 1fr; }
+    .pair { grid-template-columns: 1fr; }
+    .method li:not(:nth-child(3n + 1)) { padding-left: 0; border-left: 0; }
+    .fix li { grid-template-columns: 1fr; gap: 6px; }
+    .facts { grid-template-columns: 1fr; }
+    .facts div:nth-child(even) { padding-left: 0; border-left: 0; }
     .versus { grid-template-columns: 1fr; }
     .versus div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--rule); }
   }
@@ -243,7 +312,7 @@
 <header class="chrome" aria-label="Presentación">
   <span class="left" id="section">Inicio</span>
   <span class="brand">SMARTTOUR</span>
-  <span class="right" id="counter">01 / 10</span>
+  <span class="right" id="counter">01 / 19</span>
 </header>
 
 <main class="deck">
@@ -266,8 +335,8 @@
       <p>Cada paso deja un resultado que usa el siguiente, y todos se pueden repetir desde cero con un script.</p>
     </div>
     <ol class="flow enter">
-      <li><span class="n">01</span><h3>Ingesta</h3><p>Cuatro CSV de datos abiertos de la Junta, cada uno con su formato.</p><span class="label">datasets/smartTourData</span></li>
-      <li><span class="n">02</span><h3>Limpieza</h3><p>Normalizar nombres, filtrar y dar a cada fila el código de su municipio.</p><span class="label">clean_datasets.py</span></li>
+      <li><span class="n">01</span><h3>Ingesta</h3><p>Cuatro CSV de datos abiertos de la Junta, y un análisis exploratorio para conocerlos.</p><span class="label">datasets/smartTourData</span></li>
+      <li><span class="n">02</span><h3>Limpieza</h3><p>Corregir los fallos de cada fichero y dar a cada fila el código de su municipio.</p><span class="label">clean_datasets.py</span></li>
       <li><span class="n">03</span><h3>Modelo relacional</h3><p>Las fuentes limpias en PostgreSQL, con claves y relaciones.</p><span class="label">schema public</span></li>
       <li><span class="n">04</span><h3>Data Warehouse</h3><p>Tres procesos medidos en una constelación de hechos.</p><span class="label">schema dw</span></li>
       <li><span class="n">05</span><h3>BI</h3><p>Vistas analíticas y un cuadro de mando en Metabase.</p><span class="label">vistas · Metabase</span></li>
@@ -279,44 +348,213 @@
     <div class="enter" style="display:grid;gap:16px">
       <p class="matrix num" data-scramble style="font-size:clamp(56px,6vw,88px)">01</p>
       <h2 class="serif d2">Cuatro fuentes, <em>cuatro formatos</em></h2>
-      <p>Antes de tocar nada, un análisis exploratorio (<code>01_EDA_Datasets.ipynb</code>) para conocer el tamaño, los nulos y los problemas de cada fichero.</p>
+      <p>Cuatro ficheros de datos abiertos de la Junta de Castilla y León, guardados tal cual en <code>datasets/smartTourData</code>. Nunca se modifican: todo lo que viene después se puede rehacer desde ellos.</p>
     </div>
     <table class="sources enter">
-      <thead><tr><th>Fuente</th><th>Filas</th><th>Qué trae</th><th>Qué hay que resolver</th></tr></thead>
+      <thead><tr><th>Fuente</th><th>Filas</th><th>Columnas</th><th>Formato</th><th>Celdas vacías</th><th>Qué trae</th></tr></thead>
       <tbody>
-        <tr><td>municipios</td><td>2<span class="sep">.</span>248</td><td>Municipio, provincia, población, coordenadas</td><td>Latin-1 y coma decimal. Es la tabla que unirá al resto.</td></tr>
-        <tr><td>registro de turismo</td><td>35<span class="sep">.</span>930</td><td>Todo el registro: hoteles, bares, agencias…</td><td>14 tipos mezclados, un 47 % de celdas vacías y provincias de fuera de CyL.</td></tr>
-        <tr><td>monumentos</td><td>1<span class="sep">.</span>378</td><td>Tipo, época, descripción, coordenadas</td><td>Descripciones en HTML y 4 monumentos repetidos.</td></tr>
-        <tr><td>oficinas de turismo</td><td>263</td><td>Nombre, ámbito, localidad</td><td>Sin identificador, y una oficina en Madrid.</td></tr>
+        <tr><td>municipios</td><td>2<span class="sep">.</span>248</td><td>13</td><td>Latin-1 · «;» · coma decimal</td><td>14,5 %</td><td>Municipio, provincia, población, coordenadas</td></tr>
+        <tr><td>registro de turismo</td><td>35<span class="sep">.</span>930</td><td>27</td><td>UTF-8 con BOM · «;»</td><td>47,1 %</td><td>Todo el registro: hoteles, bares, agencias…</td></tr>
+        <tr><td>monumentos</td><td>1<span class="sep">.</span>378</td><td>18</td><td>UTF-8 con BOM · «;»</td><td>5,3 %</td><td>Tipo, época, descripción, coordenadas</td></tr>
+        <tr><td>oficinas de turismo</td><td>263</td><td>6</td><td>UTF-8 con BOM · «;»</td><td>1,6 %</td><td>Nombre, ámbito, localidad</td></tr>
       </tbody>
     </table>
   </section>
 
-  <!-- 04 · Limpieza -->
-  <section class="slide step" data-section="02 · Limpieza">
+  <!-- 04 · Análisis exploratorio -->
+  <section class="slide light step" data-section="01 · Exploración">
     <div class="text enter">
-      <p class="matrix num" data-scramble>02</p>
-      <h2 class="serif d3">Limpiar es <em>poder cruzar</em></h2>
+      <p class="matrix num" data-scramble>01<small>/EDA</small></p>
+      <h2 class="serif d3">Mirar los datos <em>antes de tocarlos</em></h2>
       <ul class="points">
-        <li>Cada fuente escribe los lugares a su manera. La limpieza crea una <strong>clave de cruce</strong> (sin tildes, en minúsculas y con el artículo delante) y da a cada fila el <code>cod_ine</code> de su municipio.</li>
-        <li>Se queda solo lo que interesa: el registro de turismo pasa de 35.930 filas a los <strong>12.688 alojamientos</strong> de Castilla y León.</li>
-        <li>Al final, solo 2 monumentos y 1 oficina se quedan sin municipio. El script comprueba sus reglas antes de escribir los CSV limpios.</li>
+        <li>Las mismas comprobaciones para los cuatro ficheros, con pandas y matplotlib: tamaño, tipos de columna, primeras filas, estadísticas, <strong>nulos</strong>, <strong>duplicados</strong>, nombres de columna y distribuciones.</li>
+        <li>No todos los nulos son datos perdidos. En <code>Q Calidad</code> o <code>Posada Real</code> un vacío significa «no», y <code>Column 27</code> está vacía del todo.</li>
+        <li>Cada hallazgo se anota con su acción: de aquí sale la lista de 11 problemas que guía la limpieza.</li>
       </ul>
     </div>
     <figure class="enter">
-      <ol class="ba">
-        <li><span class="from">ÁVILA</span><svg viewBox="0 0 22 12" aria-label="pasa a"><path d="M0 6h20M15 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="to"><b>Ávila</b><span>Nombre oficial de la provincia</span></span></li>
-        <li><span class="from">Barraco (El) · EL BARRACO</span><svg viewBox="0 0 22 12" aria-label="pasa a"><path d="M0 6h20M15 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="to"><b>el barraco → 05022</b><span>Misma clave en las dos fuentes, y su código INE</span></span></li>
-        <li><span class="from">Orbaneja del Castillo (Valle de Sedano)</span><svg viewBox="0 0 22 12" aria-label="pasa a"><path d="M0 6h20M15 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="to"><b>Valle de Sedano</b><span>El municipio está entre paréntesis</span></span></li>
-        <li><span class="from">&lt;p align="justify"&gt;Es una catedral-castillo…</span><svg viewBox="0 0 22 12" aria-label="pasa a"><path d="M0 6h20M15 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="to"><b>Es una catedral-castillo…</b><span>Sin etiquetas HTML</span></span></li>
-        <li><span class="from">Si · (vacío)</span><svg viewBox="0 0 22 12" aria-label="pasa a"><path d="M0 6h20M15 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="to"><b>true · false</b><span>Distintivos como la Q de Calidad</span></span></li>
-        <li><span class="from">35.930 registros</span><svg viewBox="0 0 22 12" aria-label="pasa a"><path d="M0 6h20M15 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="to"><b>12.688 alojamientos</b><span>Solo alojamientos de Castilla y León</span></span></li>
-      </ol>
-      <figcaption class="label"><span>Datos en bruto → datasets/clean</span><span>scripts/clean_datasets.py</span></figcaption>
+      <div class="frame flat"><img src="img/eda-nulos-turismo.png" alt="Porcentaje de filas sin valor por columna en el registro de turismo: Column 27, Q Calidad y Posada Real al 100 %, GPS al 79 %, Plazas al 25 %"></div>
+      <figcaption class="label"><span>Registro de turismo · nulos por columna</span><span>notebooks/01_EDA_Datasets.ipynb</span></figcaption>
     </figure>
   </section>
 
-  <!-- 05 · Modelo relacional -->
+  <!-- 05 · Lo que enseñan los datos -->
+  <section class="slide light table-wrap" data-section="01 · Hallazgos">
+    <div class="enter" style="display:grid;gap:14px">
+      <h2 class="serif d2">Lo que <em>enseñan los datos</em></h2>
+      <p>Solo el <strong>35 %</strong> del registro de turismo son alojamientos, y el <strong>79 %</strong> de los establecimientos no tiene coordenadas. Estos dos hallazgos deciden qué se filtra y qué se deja a nulo.</p>
+    </div>
+    <figure class="pair enter">
+      <div class="frame flat"><img src="img/eda-tipos-establecimiento.png" alt="Registros por tipo de establecimiento: bares 14.523, restaurantes 5.985; en azul, los seis tipos de alojamiento, que suman 12.688"></div>
+      <div class="frame flat"><img src="img/eda-coordenadas.png" alt="Mapa de los establecimientos geolocalizados: 7.415 con coordenadas válidas, 33 fuera de la región y 28.482 sin coordenadas"></div>
+      <figcaption class="label"><span>Tipos de establecimiento · establecimientos geolocalizados</span><span>notebooks/01_EDA_Datasets.ipynb</span></figcaption>
+    </figure>
+  </section>
+
+  <!-- 04 · Metodología -->
+  <section class="slide light brief" data-section="02 · Metodología">
+    <div class="enter" style="display:grid;gap:16px">
+      <h2 class="serif d2">Cómo limpiamos: <em>un método, no retoques a mano</em></h2>
+      <p>Dos reglas de fondo: <strong>no inventar datos</strong> (una coordenada imposible pasa a nula, no se corrige a ojo) y <strong>no tocar los originales</strong> (los datos limpios se escriben en otra carpeta).</p>
+    </div>
+    <ol class="method enter">
+      <li><span class="n">01</span><h3>Explorar</h3><p>Perfil de cada columna (tipo, nulos, valores distintos), distribuciones y duplicados, antes de cambiar nada.</p><span class="label">01_EDA_Datasets.ipynb</span></li>
+      <li><span class="n">02</span><h3>Diagnosticar</h3><p>Cada problema se anota con la acción que lo resuelve: 11 en total, de nombres incoherentes a HTML en las descripciones.</p><span class="label">tabla problema → acción</span></li>
+      <li><span class="n">03</span><h3>Automatizar</h3><p>Un script que se puede repetir: lee los datos en bruto y escribe los limpios aparte, en UTF-8 y listos para <code>COPY</code>.</p><span class="label">scripts/clean_datasets.py</span></li>
+      <li><span class="n">04</span><h3>Reglas pequeñas y probadas</h3><p>Cada regla es una función con su caso de prueba: normalizar nombres, quitar HTML, validar coordenadas, convertir sí/no…</p><span class="label">_self_check()</span></li>
+      <li><span class="n">05</span><h3>Medir lo que no cruza</h3><p>El script informa de las filas que se quedan sin municipio. Cada caso se revisa y, si es un nombre no oficial, se añade un alias.</p><span class="label">report() · 3 alias</span></li>
+      <li><span class="n">06</span><h3>Validar al cargar</h3><p>PostgreSQL lo vuelve a comprobar: tipos, claves primarias, claves foráneas y restricciones <code>CHECK</code>.</p><span class="label">sql/01_schema.sql</span></li>
+    </ol>
+  </section>
+
+  <!-- 05 · municipios -->
+  <section class="slide step" data-section="02 · municipios.csv">
+    <div class="text enter">
+      <p class="matrix num" data-scramble>02<small>/municipios</small></p>
+      <h2 class="serif d3">Casi limpia, <em>en otro formato</em></h2>
+      <div class="facts">
+        <div><span class="label">Filas</span><b>2.248 → 2.248</b></div>
+        <div><span class="label">Columnas</span><b>13 → 9</b></div>
+        <div><span class="label">Formato</span><b>Latin-1 · coma decimal</b></div>
+        <div><span class="label">Celdas vacías</span><b>14,5 %</b></div>
+      </div>
+      <p>Es la tabla de referencia: un municipio por fila con su código INE. Sus problemas son de formato, no de contenido.</p>
+    </div>
+    <ol class="fix enter">
+      <li class="head"><span class="label">Fallo</span><span class="label">Qué se hace</span></li>
+      <li><span class="f"><b>Codificación Latin-1 y coma decimal</b><span>40,944236</span></span><span class="s">Se lee con <code>encoding="latin-1"</code> y <code>decimal=","</code>. El CSV limpio va en UTF-8 y con punto.</span></li>
+      <li><span class="f"><b>Provincias en mayúsculas</b><span>ÁVILA, LEÓN…</span></span><span class="s">Nombre oficial con <code>province_name()</code>: <code>Ávila</code>.</span></li>
+      <li><span class="f"><b>Códigos con cero a la izquierda</b><span>05001</span></span><span class="s"><code>Cod_INE</code> se lee como texto. Como número perdería el cero y dejaría de cruzar.</span></li>
+      <li><span class="f"><b>Ubicación repetida</b><span>latitud y longitud, y también UTM X/Y</span></span><span class="s">Se quedan latitud y longitud.</span></li>
+      <li><span class="f"><b>Columnas casi vacías</b><span>Comarca: 38 de 2.248</span></span><span class="s"><code>Comarca</code> se conserva pero no se usa. <code>Entidades_Locales_Menores</code> se descarta.</span></li>
+      <li><span class="f"><b>La clave tiene que ser única</b><span>cod_ine</span></span><span class="s">Un <code>assert</code> comprueba que <code>cod_ine</code> no se repite y que todas las provincias son de CyL.</span></li>
+    </ol>
+  </section>
+
+  <!-- 06 · registro de turismo -->
+  <section class="slide light step" data-section="02 · Registro de turismo">
+    <div class="text enter">
+      <p class="matrix num" data-scramble>02<small>/turismo</small></p>
+      <h2 class="serif d3">Todo mezclado <em>en un fichero</em></h2>
+      <div class="facts">
+        <div><span class="label">Filas</span><b>35.930 → 12.688</b></div>
+        <div><span class="label">Columnas</span><b>27 → 20</b></div>
+        <div><span class="label">Formato</span><b>UTF-8 con BOM</b></div>
+        <div><span class="label">Celdas vacías</span><b>47,1 %</b></div>
+      </div>
+      <p>El registro completo de la Junta: bares, restaurantes, agencias… y también los alojamientos. Es el fichero más sucio.</p>
+    </div>
+    <ol class="fix enter">
+      <li class="head"><span class="label">Fallo</span><span class="label">Qué se hace</span></li>
+      <li><span class="f"><b>14 tipos de establecimiento</b><span>bares 14.523 · restaurantes 5.985…</span></span><span class="s">Se quedan los 6 tipos de alojamiento. Así <code>Plazas</code> significa siempre camas.</span></li>
+      <li><span class="f"><b>Registros de fuera de CyL</b><span>12: Madrid, Asturias, Córdoba, Navarra o sin provincia</span></span><span class="s">Filtro por las 9 provincias.</span></li>
+      <li><span class="f"><b>GPS vacío o imposible</b><span>79 % vacío · latitud de −5 a 53,8</span></span><span class="s">Si cae fuera de los límites de CyL, pasa a nulo. No se inventa ninguna coordenada.</span></li>
+      <li><span class="f"><b>Sí/no guardado como texto</b><span>«Si» o vacío · Q Calidad: 17 «Si»</span></span><span class="s">Booleanos: un vacío significa «no».</span></li>
+      <li><span class="f"><b>El artículo, detrás del municipio</b><span>Barraco (El) · 784 alojamientos</span></span><span class="s">Se resuelve con la clave de cruce (dos diapositivas más adelante).</span></li>
+      <li><span class="f"><b>Columnas vacías o sobrantes</b><span>Column 27: ni un solo valor</span></span><span class="s">Se quedan 19, con nombres en minúsculas y sin tildes, y se añade <code>cod_ine</code>.</span></li>
+      <li><span class="f"><b>N.Registro no es único</b><span>4.941 filas repiten uno ya usado</span></span><span class="s">La Junta numera por tipo: la clave natural es <code>(tipo, n_registro)</code>.</span></li>
+    </ol>
+  </section>
+
+  <!-- 07 · monumentos -->
+  <section class="slide step" data-section="02 · monumentos.csv">
+    <div class="text enter">
+      <p class="matrix num" data-scramble>02<small>/monumentos</small></p>
+      <h2 class="serif d3">Completo, pero <em>con el texto sucio</em></h2>
+      <div class="facts">
+        <div><span class="label">Filas</span><b>1.378 → 1.374</b></div>
+        <div><span class="label">Columnas</span><b>18 → 16</b></div>
+        <div><span class="label">Formato</span><b>UTF-8 con BOM</b></div>
+        <div><span class="label">Celdas vacías</span><b>5,3 %</b></div>
+      </div>
+      <p>Tiene tipo, época y coordenadas en casi todos los registros, pero las descripciones traen etiquetas HTML y hay datos repetidos.</p>
+    </div>
+    <ol class="fix enter">
+      <li class="head"><span class="label">Fallo</span><span class="label">Qué se hace</span></li>
+      <li><span class="f"><b>Identificadores repetidos</b><span>4 monumentos aparecen dos veces</span></span><span class="s">Se conserva la primera fila y un <code>assert</code> vigila que el identificador sea único.</span></li>
+      <li><span class="f"><b>HTML en las descripciones</b><span>1.368 con etiquetas · 668 con entidades como &amp;Aacute;</span></span><span class="s"><code>strip_html()</code> quita las etiquetas y decodifica las entidades: <code>&amp;Aacute;vila</code> → <code>Ávila</code>.</span></li>
+      <li><span class="f"><b>Ubicación guardada tres veces</b><span>coordenadas_*, pto_geolocalizado, coordenadas</span></span><span class="s">Se quedan latitud y longitud.</span></li>
+      <li><span class="f"><b>Varios periodos en un campo</b><span>227 filas: Edad Moderna,Edad Media</span></span><span class="s">Se conserva como texto. Para analizar por época habría que separarlo.</span></li>
+      <li><span class="f"><b>Monumentos sin municipio</b><span>Castro de la Loma (solo coordenadas) · Suárbol (Candín, que no está en municipios.csv)</span></span><span class="s">Se cargan con <code>cod_ine</code> nulo: 2 de 1.374.</span></li>
+    </ol>
+  </section>
+
+  <!-- 08 · oficinas -->
+  <section class="slide light step" data-section="02 · oficinas_turismo.csv">
+    <div class="text enter">
+      <p class="matrix num" data-scramble>02<small>/oficinas</small></p>
+      <h2 class="serif d3">Pocas filas, <em>sin identificador</em></h2>
+      <div class="facts">
+        <div><span class="label">Filas</span><b>263 → 262</b></div>
+        <div><span class="label">Columnas</span><b>6 → 6</b></div>
+        <div><span class="label">Formato</span><b>UTF-8 con BOM</b></div>
+        <div><span class="label">Celdas vacías</span><b>1,6 %</b></div>
+      </div>
+      <p>El fichero más pequeño, pero le falta lo esencial para un modelo: un identificador y la ubicación exacta.</p>
+    </div>
+    <ol class="fix enter">
+      <li class="head"><span class="label">Fallo</span><span class="label">Qué se hace</span></li>
+      <li><span class="f"><b>Sin identificador</b><span>ni código ni número de registro</span></span><span class="s">Clave sustituta en la base (<code>SERIAL</code>). El nombre no sirve como clave.</span></li>
+      <li><span class="f"><b>Una oficina de Madrid</b><span>Provincia: Madrid</span></span><span class="s">Filtrada por provincia: quedan 262.</span></li>
+      <li><span class="f"><b>Municipio entre paréntesis</b><span>20 filas: Orbaneja del Castillo (Valle de Sedano)</span></span><span class="s">Se busca primero el municipio del paréntesis, después el nombre de fuera y por último la localidad completa.</span></li>
+      <li><span class="f"><b>Una columna con un solo valor</b><span>Tipo: «Información» o vacío</span></span><span class="s">Se descarta, y se añade <code>cod_ine</code>.</span></li>
+      <li><span class="f"><b>Sin coordenadas</b><span>ninguna columna de ubicación</span></span><span class="s">Solo se pueden situar por su municipio.</span></li>
+      <li><span class="f"><b>Una oficina que no cruza</b><span>Valle de Ancares, en Candín</span></span><span class="s"><code>cod_ine</code> nulo: 1 de 262.</span></li>
+    </ol>
+  </section>
+
+  <!-- 09 · Clave de cruce -->
+  <section class="slide step" data-section="02 · Clave de cruce">
+    <div class="text enter">
+      <p class="matrix num" data-scramble>02<small>/cruce</small></p>
+      <h2 class="serif d3">Una clave común <em>para cruzar</em></h2>
+      <ul class="points">
+        <li>Las fuentes no comparten el código INE, solo el nombre del municipio, y cada una lo escribe a su manera: <code>EL BARRACO</code> en municipios y <code>Barraco (El)</code> en el registro.</li>
+        <li><code>normalize()</code> crea una clave sin tildes, en minúsculas y con el artículo delante. Con ella cada fila recibe el <code>cod_ine</code> de su municipio.</li>
+        <li>Tres nombres que no son el oficial se resuelven con un alias: San Ildefonso, Corrales y Manjabalago.</li>
+      </ul>
+    </div>
+    <figure class="right-col enter">
+<pre><span class="c"># scripts/clean_datasets.py</span>
+<span class="k">def</span> normalize(name):
+    <span class="c"># "Barraco (El)" -&gt; "el barraco"</span>
+    text = str(name).strip()
+    article = re.fullmatch(r"(.+?)\s*\((el|la|los|las)\)", text, re.I)
+    <span class="k">if</span> article:
+        text = f"{article.group(2)} {article.group(1)}"
+    <span class="c"># quitar tildes y todo lo que no sea letra o número</span>
+    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+    <span class="k">return</span> re.sub(r"[^a-z0-9]+", " ", text.lower()).strip()</pre>
+      <table class="rates">
+        <thead><tr><th>Fichero</th><th>Nombre tal cual*</th><th>Clave + 3 alias</th></tr></thead>
+        <tbody>
+          <tr><td>alojamientos</td><td>93,8 %</td><td class="to">100 %</td></tr>
+          <tr><td>monumentos</td><td>96,6 %</td><td class="to">99,85 %</td></tr>
+          <tr><td>oficinas</td><td>92,0 %</td><td class="to">99,62 %</td></tr>
+        </tbody>
+      </table>
+      <figcaption class="label"><span>* Filas que encuentran su municipio comparando el nombre sin distinguir mayúsculas</span></figcaption>
+    </figure>
+  </section>
+
+  <!-- 10 · Resultado de la limpieza -->
+  <section class="slide light table-wrap" data-section="02 · Resultado">
+    <div class="enter" style="display:grid;gap:16px">
+      <h2 class="serif d2">Antes y después <em>de limpiar</em></h2>
+      <p>Los cuatro CSV limpios están en <code>datasets/clean</code>, en UTF-8, separados por comas y con cabecera, listos para <code>COPY</code>. Si se borra la carpeta, el script la vuelve a generar igual.</p>
+    </div>
+    <table class="checks enter">
+      <thead><tr><th>Fichero limpio</th><th>Antes</th><th>Después</th><th>Sin municipio</th><th>Comprobado en el script</th></tr></thead>
+      <tbody>
+        <tr><td>municipios.csv</td><td>2.248 × 13</td><td>2.248 × 9</td><td>—</td><td><code>cod_ine</code> único · solo las 9 provincias</td></tr>
+        <tr><td>hoteles.csv</td><td>35.930 × 27</td><td>12.688 × 20</td><td class="zero">0</td><td>solo alojamientos de CyL</td></tr>
+        <tr><td>monumentos.csv</td><td>1.378 × 18</td><td>1.374 × 16</td><td class="zero">2</td><td><code>id_monumento</code> único</td></tr>
+        <tr><td>oficinas_turismo.csv</td><td>263 × 6</td><td>262 × 6</td><td class="zero">1</td><td>solo oficinas de CyL</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 11 · Modelo relacional -->
   <section class="slide step" data-section="03 · Modelo relacional">
     <div class="text enter">
       <p class="matrix num" data-scramble>03</p>
@@ -333,7 +571,101 @@
     </figure>
   </section>
 
-  <!-- 06 · Data Warehouse -->
+  <!-- Arquitectura: estrella, copo de nieve y constelación -->
+  <section class="slide light brief" data-section="04 · Arquitectura">
+    <h2 class="serif d2 enter">Hechos, dimensiones <em>y tres formas de unirlos</em></h2>
+    <dl class="glossary enter">
+      <div><dt>Hecho</dt><dd>Un evento que se mide, como una reserva o las visitas de un día: claves y números.</dd></div>
+      <div><dt>Dimensión</dt><dd>El contexto del hecho (cuándo, dónde, quién): atributos para filtrar y agrupar.</dd></div>
+      <div><dt>Grano</dt><dd>Qué representa exactamente una fila de la tabla de hechos. Se decide lo primero.</dd></div>
+      <div><dt>Dimensión conformada</dt><dd>La que comparten varios hechos, con las mismas claves y atributos.</dd></div>
+    </dl>
+    <ol class="models enter">
+      <li>
+        <svg viewBox="0 0 220 132" role="img" aria-label="Estrella: una tabla de hechos en el centro unida directamente a cuatro dimensiones">
+          <g fill="none" stroke="currentColor" stroke-width="1.2">
+            <path d="M110 66 L40 22 M110 66 L180 22 M110 66 L40 110 M110 66 L180 110"/>
+            <rect x="14.5" y="10.5" width="52" height="24" rx="4" fill="#f4f4f4"/><rect x="153.5" y="10.5" width="52" height="24" rx="4" fill="#f4f4f4"/>
+            <rect x="14.5" y="97.5" width="52" height="24" rx="4" fill="#f4f4f4"/><rect x="153.5" y="97.5" width="52" height="24" rx="4" fill="#f4f4f4"/>
+          </g>
+          <rect x="82" y="50" width="56" height="32" rx="4" fill="#040404"/>
+          <text x="110" y="70" fill="#f4f4f4" font-family="Geist Mono, monospace" font-size="10" text-anchor="middle">HECHO</text>
+        </svg>
+        <h3>Estrella</h3>
+        <p>Un hecho en el centro y cada dimensión unida directamente a él.</p>
+        <div class="procon">
+          <div><span class="label">A favor</span><ul>
+            <li>Consultas sencillas, con pocos JOIN</li>
+            <li>Rápida y fácil de entender</li>
+          </ul></div>
+          <div class="con"><span class="label">En contra</span><ul>
+            <li>Repite datos en las dimensiones</li>
+            <li>Un solo proceso y un solo grano</li>
+          </ul></div>
+        </div>
+        <span class="label">Lab 05a</span>
+      </li>
+      <li>
+        <svg viewBox="0 0 220 132" role="img" aria-label="Copo de nieve: la misma estrella, pero algunas dimensiones se dividen en subtablas encadenadas">
+          <g fill="none" stroke="currentColor" stroke-width="1.2">
+            <path d="M110 66 L62 30 M110 66 L158 30 M110 66 L62 102 M110 66 L158 102 M40 30 H14 M180 30 H206 M40 102 H14" stroke-dasharray="0"/>
+            <rect x="40.5" y="18.5" width="44" height="24" rx="4" fill="#f4f4f4"/><rect x="135.5" y="18.5" width="44" height="24" rx="4" fill="#f4f4f4"/>
+            <rect x="40.5" y="90.5" width="44" height="24" rx="4" fill="#f4f4f4"/><rect x="135.5" y="90.5" width="44" height="24" rx="4" fill="#f4f4f4"/>
+            <rect x="0.5" y="22.5" width="14" height="16" rx="3" fill="#f4f4f4"/><rect x="205.5" y="22.5" width="14" height="16" rx="3" fill="#f4f4f4"/>
+            <rect x="0.5" y="94.5" width="14" height="16" rx="3" fill="#f4f4f4"/>
+          </g>
+          <rect x="82" y="50" width="56" height="32" rx="4" fill="#040404"/>
+          <text x="110" y="70" fill="#f4f4f4" font-family="Geist Mono, monospace" font-size="10" text-anchor="middle">HECHO</text>
+        </svg>
+        <h3>Copo de nieve</h3>
+        <p>Las dimensiones se dividen en subtablas: municipio → provincia → comunidad.</p>
+        <div class="procon">
+          <div><span class="label">A favor</span><ul>
+            <li>Menos datos repetidos</li>
+            <li>Jerarquías explícitas en tablas</li>
+          </ul></div>
+          <div class="con"><span class="label">En contra</span><ul>
+            <li>Más JOIN en cada consulta</li>
+            <li>Consultas más lentas y complejas</li>
+          </ul></div>
+        </div>
+        <span class="label">Opción A del enunciado · descartada</span>
+      </li>
+      <li class="ours">
+        <svg viewBox="0 0 220 132" role="img" aria-label="Constelación: dos tablas de hechos que comparten dos dimensiones en el centro y tienen además dimensiones propias">
+          <g fill="none" stroke="currentColor" stroke-width="1.2">
+            <path d="M54 66 L22 22 M54 66 L22 110 M166 66 L198 22 M166 66 L198 110"/>
+            <rect x="2.5" y="10.5" width="38" height="22" rx="4" fill="#f4f4f4"/><rect x="2.5" y="99.5" width="38" height="22" rx="4" fill="#f4f4f4"/>
+            <rect x="179.5" y="10.5" width="38" height="22" rx="4" fill="#f4f4f4"/><rect x="179.5" y="99.5" width="38" height="22" rx="4" fill="#f4f4f4"/>
+          </g>
+          <g fill="none" stroke="#d71921" stroke-width="1.4">
+            <path d="M54 66 L110 22 L166 66 M54 66 L110 110 L166 66"/>
+            <rect x="80.5" y="10.5" width="60" height="24" rx="4" fill="#f4f4f4"/><rect x="80.5" y="97.5" width="60" height="24" rx="4" fill="#f4f4f4"/>
+          </g>
+          <rect x="30" y="52" width="48" height="28" rx="4" fill="#040404"/><rect x="142" y="52" width="48" height="28" rx="4" fill="#040404"/>
+          <g fill="#f4f4f4" font-family="Geist Mono, monospace" font-size="9" text-anchor="middle"><text x="54" y="70">HECHO</text><text x="166" y="70">HECHO</text></g>
+          <g fill="#d71921" font-family="Geist Mono, monospace" font-size="8.5" text-anchor="middle"><text x="110.5" y="26">fecha</text><text x="110.5" y="113">municipio</text></g>
+        </svg>
+        <h3>Constelación</h3>
+        <p>Varios hechos, cada uno con su grano, que comparten <strong>dimensiones conformadas</strong> (en rojo).</p>
+        <div class="procon">
+          <div><span class="label">A favor</span><ul>
+            <li>Cada proceso conserva su grano</li>
+            <li>Los procesos se pueden comparar</li>
+            <li>Un proceso nuevo reutiliza fecha y municipio</li>
+          </ul></div>
+          <div class="con"><span class="label">En contra</span><ul>
+            <li>Más tablas que cargar y mantener</li>
+            <li>Hay que agregar antes de unir hechos</li>
+            <li>Un cambio en las compartidas afecta a todo</li>
+          </ul></div>
+        </div>
+        <span class="label">SmartTour · Lab 05c</span>
+      </li>
+    </ol>
+  </section>
+
+  <!-- 12 · Data Warehouse -->
   <section class="slide light step" data-section="04 · Data Warehouse">
     <div class="text enter">
       <p class="matrix num" data-scramble>04<small>/modelo</small></p>
@@ -393,7 +725,7 @@
     </figure>
   </section>
 
-  <!-- 07 · Carga e integridad -->
+  <!-- 13 · Carga e integridad -->
   <section class="slide step" data-section="04 · Carga">
     <div class="text enter">
       <p class="matrix num" data-scramble>04<small>/carga</small></p>
@@ -424,7 +756,7 @@ WITH (FORMAT csv, HEADER true);</pre>
     </figure>
   </section>
 
-  <!-- 08 · Vistas -->
+  <!-- 14 · Vistas -->
   <section class="slide step" data-section="05 · Vistas">
     <div class="text enter">
       <p class="matrix num" data-scramble>05<small>/vistas</small></p>
@@ -454,7 +786,7 @@ LEFT JOIN monumentos USING (municipio_key, anio);</pre>
     </figure>
   </section>
 
-  <!-- 09 · BI -->
+  <!-- 15 · BI -->
   <section class="slide light step" data-section="05 · BI">
     <div class="text enter">
       <p class="matrix num" data-scramble>05<small>/BI</small></p>
@@ -472,7 +804,7 @@ LEFT JOIN monumentos USING (municipio_key, anio);</pre>
     </figure>
   </section>
 
-  <!-- 10 · Cierre -->
+  <!-- 16 · Cierre -->
   <section class="slide closing" data-section="Cierre">
     <p class="serif d1 enter" style="max-width:15ch;color:var(--fg)">Limpiar para cruzar. <em>Agregar antes de unir.</em></p>
     <p class="enter">Los datos de partida eran cuatro catálogos que no hablaban el mismo idioma. Al final, un mismo código de municipio los une, una constelación de hechos mide tres procesos y un cuadro de mando los compara. Los hechos son simulados, pero cada paso del proceso se puede repetir y comprobar con un script.</p>
