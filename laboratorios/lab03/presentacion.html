@@ -193,6 +193,11 @@
   .frame.light { background: #fff; }
   .wide { width: 100%; height: auto; color: var(--fg); }
   .arch { max-width: 820px; }
+  /* cover: brief statement of each part */
+  .cover .meta.start { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 16px 48px; max-width: 1240px; }
+  .cover .meta.start > div { align-content: start; }
+  .cover .meta.start p { font-size: 15px; line-height: 1.55; max-width: 46ch; margin-top: 4px; }
+  @media (max-width: 900px) { .cover .meta.start { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -209,9 +214,9 @@
   <section class="slide cover active" data-section="Inicio">
     <h1 class="matrix enter" data-scramble aria-label="Lab 03">LAB<span class="pix" aria-hidden="true"></span>03</h1>
     <p class="serif d2 enter" style="max-width:18ch;color:var(--fg)">Tres formatos, <em>una sola tabla</em>.</p>
-    <div class="meta enter">
-      <div><span class="label">Parte A</span><b>Integración de fuentes con merge</b></div>
-      <div><span class="label">Parte B</span><b>Pipeline ETL con pandas</b></div>
+    <div class="meta start enter">
+      <div><span class="label">Parte A · Enunciado</span><b>Integración de fuentes con merge</b><p>Una tienda online quiere conocer mejor a sus clientes. Hay que unir ventas (CSV), productos (Excel) y opiniones (JSON) por sus claves comunes y sacar métricas.</p></div>
+      <div><span class="label">Parte B · Enunciado</span><b>Pipeline ETL con pandas</b><p>Una empresa reparte sus clientes en tres sistemas: datos personales (CSV), compras (Excel) y contacto (JSON). Hay que integrarlos en un único dataset limpio, documentado y listo para analizar.</p></div>
       <div><span class="label">Entorno</span><b>Python 3.13 · pandas 3.1 · JupyterLab</b></div>
     </div>
   </section>
@@ -317,7 +322,7 @@
     <div class="q enter">
       <p class="matrix" data-scramble>03A</p>
       <h2 class="serif d2">Integrado sí, <em>limpio</em> todavía no.</h2>
-      <p>pandas une tres formatos con claves comunes y saca métricas en pocas líneas. Pero estas cifras aún no son definitivas. Resolverlo es el trabajo del <strong>Lab 03b</strong>.</p>
+      <p>pandas une tres formatos con claves comunes y saca métricas en pocas líneas. Pero estas cifras aún no son definitivas, y aquí no se corrigen. El <strong>Lab 03b</strong>, con otro caso y otros datos, enseña cómo se resuelven estos problemas.</p>
     </div>
     <div class="a enter">
       <div class="pairs">
@@ -457,7 +462,7 @@ ver_registro()</pre>
 
   <!-- 12 · Cierre -->
   <section class="slide closing" data-section="Cierre">
-    <p class="serif d1 enter" style="max-width:17ch;color:var(--fg)">Lo que el 03a <em>identifica</em>, el 03b lo resuelve.</p>
+    <p class="serif d1 enter" style="max-width:17ch;color:var(--fg)">Lo que el 03a <em>identifica</em>, el 03b enseña a resolverlo.</p>
     <p class="enter">pandas integra CSV, Excel y JSON con unas pocas líneas de <code>merge</code>, pero integrar no es limpiar. Un pipeline modular que normaliza, elimina duplicados, aparta lo que no encaja y documenta cada paso convierte tres fuentes desordenadas en un conjunto fiable y repetible.</p>
   </section>
 
